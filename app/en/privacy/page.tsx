@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 const sections = [
   {
     title: "Using these pages",
-    body: "You can browse the English parenting pages and use their public tools without creating a separate account. Some calculators ask for dates, age, or measurements so they can show an on-page result. Only enter the information needed for the tool you are using.",
+    body: "You can browse the English parenting pages and use their public tools without an account or signing in. Some calculators ask for dates, age, or measurements so they can show an on-page result. Only enter the information needed for the tool you are using.",
   },
   {
     title: "Technical information",
@@ -47,7 +47,7 @@ export default function EnglishPrivacyPage() {
           <span className="mt-badge">Privacy</span>
           <h1 className="mt-title-lg mt-4">How MomTools handles basic technical and contact information</h1>
           <p className="mt-text-main mt-4">
-            Most people can read the parenting pages and use the public tools without signing in. Limited technical information may still be processed to keep the site working, understand page performance, and respond to messages you choose to send.
+            Everyone can read the parenting pages and use the public tools without signing in. Limited technical information may still be processed to keep the site working, understand page performance, and respond to emails you choose to send through the contact address. There is no on-site feedback form or account registration.
           </p>
         </section>
 

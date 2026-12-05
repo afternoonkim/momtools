@@ -4,7 +4,6 @@ import Link from "next/link";
 import { Clock3, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
-  RECENT_PAGES_AUTH_CHANGED_EVENT,
   RECENT_PAGES_UPDATED_EVENT,
   clearRecentPagesFromScope,
   readRecentPagesFromScope,
@@ -30,8 +29,8 @@ export default function RecentViewedPages({
   useEffect(() => {
     let alive = true;
 
-    const refresh = async () => {
-      const resolvedScope = await resolveRecentPagesScope();
+    const refresh = () => {
+      const resolvedScope = resolveRecentPagesScope();
       if (!alive) return;
       setScope(resolvedScope);
       setItems(readRecentPagesFromScope(resolvedScope).slice(0, limit));
@@ -40,19 +39,17 @@ export default function RecentViewedPages({
     refresh();
     window.addEventListener("storage", refresh);
     window.addEventListener(RECENT_PAGES_UPDATED_EVENT, refresh);
-    window.addEventListener(RECENT_PAGES_AUTH_CHANGED_EVENT, refresh);
     return () => {
       alive = false;
       window.removeEventListener("storage", refresh);
       window.removeEventListener(RECENT_PAGES_UPDATED_EVENT, refresh);
-      window.removeEventListener(RECENT_PAGES_AUTH_CHANGED_EVENT, refresh);
     };
   }, [limit]);
 
   if (items.length === 0) return null;
 
-  const clearItems = async () => {
-    const currentScope = scope ?? await resolveRecentPagesScope();
+  const clearItems = () => {
+    const currentScope = scope ?? resolveRecentPagesScope();
     clearRecentPagesFromScope(currentScope);
     setItems([]);
   };

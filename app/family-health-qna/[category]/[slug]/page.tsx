@@ -11,7 +11,6 @@ import {
 import { getFamilyHealthEntryFromDb, getRelatedFamilyHealthFromDb } from "@/lib/repositories/family-health-qna-db";
 import AdFitAd from "@/components/ads/AdFitAd";
 import { ADFIT_UNITS } from "@/lib/adfit";
-import FeedbackPrompt from "@/components/common/FeedbackPrompt";
 
 type Params = { category: string; slug: string };
 
@@ -264,7 +263,6 @@ export default async function FamilyHealthDetailPage({ params }: { params: Promi
             </div>
           </section>
         ) : null}
-        <FeedbackPrompt />
       </div>
     </div>
   );

@@ -344,14 +344,6 @@ const staticPageEntries: SearchEntry[] = [
     keywords: ["출산 가계", "육아 가계부", "부모급여 활용", "자녀 적금", "주택청약", "자녀세액공제"],
   },
   {
-    type: "record",
-    categoryLabel: "기록하기",
-    href: "/development-check",
-    title: "발달 체크",
-    description: "등록한 아이 기준으로 움직임, 감각, 말·소통, 먹기·생활 발달 흐름을 기록할 수 있어요.",
-    keywords: ["발달 체크", "아기 발달", "아이 발달 기록", "월령별 발달", "운동 발달", "언어 발달", "감각 발달"],
-  },
-  {
     type: "checklist",
     categoryLabel: "체크리스트",
     href: "/checklists/birth",

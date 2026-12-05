@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Calculator, ClipboardList, Heart, Home, Menu } from "lucide-react";
+import { Calculator, ClipboardList, Home, Menu } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 type TabItem = {
@@ -49,13 +49,7 @@ export default function BottomTabNav({ onMenuClick }: { onMenuClick: () => void 
       label: "홈",
       href: "/",
       icon: Home,
-      active: (path) => path === "/" || path.startsWith("/my"),
-    },
-    {
-      label: "마음",
-      href: "/feelings",
-      icon: Heart,
-      active: (path) => path.startsWith("/feelings"),
+      active: (path) => path === "/",
     },
     {
       label: "계산",
@@ -64,10 +58,10 @@ export default function BottomTabNav({ onMenuClick }: { onMenuClick: () => void 
       active: (path) => path === "/tools" || path.startsWith("/tools/") || path.startsWith("/cal/"),
     },
     {
-      label: "기록",
-      href: "/records",
+      label: "체크리스트",
+      href: "/checklists",
       icon: ClipboardList,
-      active: (path) => path.startsWith("/records") || path.startsWith("/child") || path.startsWith("/development-check") || path.startsWith("/weaning-record") || path.startsWith("/vaccine-check") || path.startsWith("/checklists") || path.startsWith("/family"),
+      active: (path) => path === "/checklists" || path.startsWith("/checklists/"),
     },
     {
       label: "메뉴",
