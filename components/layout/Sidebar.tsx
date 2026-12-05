@@ -15,15 +15,12 @@ import {
   NotebookPen,
   Stethoscope,
   Moon,
-  UsersRound,
-  Heart,
   ShoppingBag,
 } from "lucide-react";
 import SidebarItem from "./SidebarItem";
 import SidebarGroup from "./SidebarGroup";
 import SearchBox from "./SearchBox";
 import LanguageSwitch from "./LanguageSwitch";
-import DesktopAuthActions from "@/components/auth/DesktopAuthActions";
 
 export default function Sidebar({
   collapsed,
@@ -41,15 +38,14 @@ export default function Sidebar({
   const closeMobileSidebar = () => setMobileOpen(false);
 
   const handleLogoClick = () => {
-    const isDesktop = typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
     closeMobileSidebar();
-    router.push(isDesktop ? "/?view=home" : "/my");
+    router.push("/");
   };
 
   const hasPath = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
 
   const isCalculateOpen = hasPath("/tools") || hasPath("/cal");
-  const isRecordOpen = hasPath("/records") || hasPath("/child") || hasPath("/checklists") || hasPath("/development-check") || hasPath("/weaning-record") || hasPath("/vaccine-check") || hasPath("/family");
+  const isChecklistOpen = hasPath("/checklists");
   const isCheckOpen = hasPath("/qna") || hasPath("/health") || hasPath("/monthly-guide") || hasPath("/family-health-qna") || hasPath("/moonlight-hospitals");
   const isReferenceOpen = hasPath("/info") || hasPath("/policy") || hasPath("/baby-food") || hasPath("/baby-names") || hasPath("/parenting-products") || hasPath("/family-health-qna");
 
@@ -92,22 +88,9 @@ export default function Sidebar({
           </div>
         ) : null}
 
-        <div className="hidden border-b border-amber-100 px-4 py-2 lg:block">
-          <DesktopAuthActions compact={collapsed} />
-        </div>
-
         <div className="mt-sidebar-body flex-1 space-y-5 overflow-y-auto p-4">
-          <div onClick={closeMobileSidebar} className="space-y-2">
-            <SidebarItem href="/feelings" label="마음" icon={Heart} collapsed={collapsed} />
-          </div>
-
           <div onClick={closeMobileSidebar}>
-            <SidebarGroup title="기록하기" collapsed={collapsed} defaultOpen={isRecordOpen}>
-              <SidebarItem href="/child/new" label="아이 추가/등록" icon={NotebookPen} collapsed={collapsed} />
-              <SidebarItem href="/family" label="가족 초대/연결" icon={UsersRound} collapsed={collapsed} />
-              <SidebarItem href="/development-check" label="발달 체크" icon={Sparkles} collapsed={collapsed} />
-              <SidebarItem href="/weaning-record" label="이유식 기록" icon={UtensilsCrossed} collapsed={collapsed} />
-              <SidebarItem href="/vaccine-check" label="예방접종 체크" icon={HeartPulse} collapsed={collapsed} />
+            <SidebarGroup title="체크리스트" collapsed={collapsed} defaultOpen={isChecklistOpen}>
               <SidebarItem href="/checklists/birth" label="출산 준비" icon={NotebookPen} collapsed={collapsed} />
               <SidebarItem href="/checklists/newborn" label="신생아 준비" icon={ClipboardList} collapsed={collapsed} />
               <SidebarItem href="/checklists/weaning" label="이유식 준비" icon={ClipboardList} collapsed={collapsed} />

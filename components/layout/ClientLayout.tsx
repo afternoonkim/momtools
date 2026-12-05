@@ -13,7 +13,6 @@ import GlobalAdFitAd from "@/components/ads/GlobalAdFitAd";
 import GlobalCoupangProductAd from "@/components/ads/GlobalCoupangProductAd";
 import GlobalCoupangPartnersAd from "@/components/ads/GlobalCoupangPartnersAd";
 import PwaInstallGuide from "@/components/pwa/PwaInstallGuide";
-import FeelingFab from "@/components/feelings/FeelingFab";
 import RouteHtmlLang from "@/components/layout/RouteHtmlLang";
 import { getLanguagePath } from "@/lib/language-routes";
 
@@ -108,7 +107,6 @@ function KoreanShell({ children }: { children: React.ReactNode }) {
         <div className="h-[calc(4.1rem+env(safe-area-inset-bottom))] lg:hidden" />
         <ScrollToTopButton />
         <PwaInstallGuide />
-        <FeelingFab />
         <BottomTabNav onMenuClick={() => setMobileMenuOpen(true)} />
       </div>
     </div>

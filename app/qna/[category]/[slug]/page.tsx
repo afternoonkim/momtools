@@ -7,7 +7,6 @@ import { buildQnaLongtailContent, type QnaLongtailContent } from "@/lib/qna-long
 import { healthGuideItems } from "@/data/healthGuides";
 import AdFitAd from "@/components/ads/AdFitAd";
 import { ADFIT_UNITS } from "@/lib/adfit";
-import FeedbackPrompt from "@/components/common/FeedbackPrompt";
 
 type Params = { category: string; slug: string };
 
@@ -446,7 +445,6 @@ export default async function QnaDetailPage({ params }: { params: Promise<Params
             <Link href="/qna" className="mt-chip-link">Q&amp;A 홈</Link>
           </div>
         </section>
-        <FeedbackPrompt />
       </div>
     </div>
   );

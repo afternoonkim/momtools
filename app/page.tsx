@@ -1,12 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import SearchBox from "@/components/layout/SearchBox";
 import RecentViewedPages from "@/components/common/RecentViewedPages";
-import MyChildHome from "@/components/child/MyChildHome";
-import { getCurrentUser } from "@/lib/auth/session";
-
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "아이를 키우는 모든 순간을 더 쉽게 | MomTools",
@@ -70,13 +65,6 @@ function PublicHome({ showRecent = true }: { showRecent?: boolean }) {
   );
 }
 
-export default async function HomePage({ searchParams }: { searchParams?: Promise<{ childId?: string; view?: string }> }) {
-  const params = await searchParams;
-  const forcePublicHome = params?.view === "home";
-  const user = await getCurrentUser();
-
-  if (!user || forcePublicHome) return <PublicHome showRecent={!forcePublicHome} />;
-  if (!user.children.length) redirect("/child/new");
-
-  return <MyChildHome user={user} selectedChildId={params?.childId} baseHref="/" showLogout={false} />;
+export default function HomePage() {
+  return <PublicHome />;
 }

@@ -1,13 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import TopbarAuthButton from "@/components/auth/TopbarAuthButton";
 
 export default function Topbar() {
   return (
     <header className="sticky top-0 z-30 border-b border-amber-100 bg-white/95 px-3 py-1.5 backdrop-blur lg:hidden">
       <div className="flex min-h-10 items-center justify-between">
-        <Link href="/my" className="flex min-w-0 items-center gap-2" aria-label="내 아이 홈으로 이동">
+        <Link href="/" className="flex min-w-0 items-center gap-2" aria-label="MomTools 홈으로 이동">
           <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-sm">
             👶
           </div>
@@ -23,7 +22,6 @@ export default function Topbar() {
           >
             검색
           </Link>
-          <TopbarAuthButton />
         </div>
       </div>
     </header>

@@ -30,10 +30,6 @@ function isStandaloneMode() {
   );
 }
 
-function getScope(userId: string | null) {
-  return userId ? `user:${userId}` : "guest";
-}
-
 function getStateKey(scope: string) {
   return `${STATE_KEY_PREFIX}:${scope}`;
 }
@@ -125,10 +121,7 @@ export default function PwaInstallGuide() {
   const [visible, setVisible] = useState(false);
   const [isIos, setIsIos] = useState(false);
   const [isSafari, setIsSafari] = useState(false);
-  const [authLoaded, setAuthLoaded] = useState(false);
-  const [userId, setUserId] = useState<string | null>(null);
-
-  const scope = useMemo(() => getScope(userId), [userId]);
+  const scope = "guest";
 
   useEffect(() => {
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
@@ -138,14 +131,6 @@ export default function PwaInstallGuide() {
     const userAgent = window.navigator.userAgent.toLowerCase();
     setIsIos(/iphone|ipad|ipod/.test(userAgent));
     setIsSafari(/^((?!chrome|android|crios|fxios).)*safari/.test(userAgent));
-
-    fetch("/api/auth/me", { cache: "no-store" })
-      .then((response) => response.json())
-      .then((data: { loggedIn?: boolean; user?: { id?: string } }) => {
-        setUserId(data.loggedIn && data.user?.id ? data.user.id : null);
-      })
-      .catch(() => setUserId(null))
-      .finally(() => setAuthLoaded(true));
 
     const onBeforeInstallPrompt = (event: Event) => {
       event.preventDefault();
@@ -168,12 +153,10 @@ export default function PwaInstallGuide() {
   }, []);
 
   useEffect(() => {
-    if (!authLoaded) return;
     setVisible(shouldShowGuide({ scope, installPrompt, isIos, isSafari }));
-  }, [authLoaded, scope, installPrompt, isIos, isSafari]);
+  }, [scope, installPrompt, isIos, isSafari]);
 
   useEffect(() => {
-    if (!authLoaded) return;
 
     const onQualified = () => {
       markQualified(scope);
@@ -182,7 +165,7 @@ export default function PwaInstallGuide() {
 
     window.addEventListener(QUALIFIED_EVENT, onQualified);
     return () => window.removeEventListener(QUALIFIED_EVENT, onQualified);
-  }, [authLoaded, scope, installPrompt, isIos, isSafari]);
+  }, [scope, installPrompt, isIos, isSafari]);
 
   const installHint = useMemo(() => {
     if (isIos && isSafari && !installPrompt) {
@@ -223,7 +206,7 @@ export default function PwaInstallGuide() {
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-[13px] font-black leading-5 text-slate-900">
-            기록을 더 편하게 남기고 싶다면
+            육아 도구를 더 빠르게 열고 싶다면
             <br />
             홈 화면에 추가해보세요.
           </p>
