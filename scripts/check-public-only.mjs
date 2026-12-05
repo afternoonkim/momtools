@@ -7,6 +7,7 @@ const publicRoutes = [
   "/", "/en", "/tools/baby-age", "/tools/vaccine-schedule", "/checklists/daycare",
   "/parenting-products",
   "/parenting-products/baby-clothes-dresser-storage-tipover-drawer-lock-anchor-guide",
+  "/parenting-products/folding-vs-roll-baby-play-mat-guide",
   "/baby-food", "/qna", "/family-health-qna", "/contact", "/privacy", "/en/privacy", "/rss.xml", "/sitemap.xml",
 ];
 const retiredPages = [

@@ -61,6 +61,7 @@ export default async function ParentingProductGuidePage({ params }: { params: Pr
   if (!guide) notFound();
 
   const relatedGuides = getRelatedParentingProductGuides(guide);
+  const relatedLinks = guide.relatedLinks.filter(({ href }) => !/^\/development-check(?:[/?#]|$)/.test(href));
   const pagePath = `/parenting-products/${guide.slug}`;
   const pageUrl = buildCanonical(pagePath);
   const modifiedTime = getParentingProductGuideModifiedAt(guide);
@@ -184,20 +185,22 @@ export default async function ParentingProductGuidePage({ params }: { params: Pr
           <p className="mt-2 text-base font-bold leading-7 text-slate-900 md:text-lg">{guide.simpleAction}</p>
         </section>
 
-        <section className="mt-card p-5 md:p-8">
-          <h2 className="text-xl font-extrabold text-slate-900 md:text-2xl">함께 보면 판단이 쉬운 페이지</h2>
-          <div className="mt-4 divide-y divide-slate-100">
-            {guide.relatedLinks.map((item) => (
-              <Link key={item.href} href={item.href} className="group flex items-start justify-between gap-3 py-4 first:pt-1 last:pb-1">
-                <span>
-                  <span className="block text-sm font-extrabold leading-6 text-slate-900 group-hover:text-amber-700 md:text-base">{item.title}</span>
-                  <span className="mt-1 block text-xs leading-5 text-slate-500 md:text-sm md:leading-6">{item.description}</span>
-                </span>
-                <ArrowRight className="mt-1 shrink-0 text-slate-300 group-hover:text-amber-600" size={18} />
-              </Link>
-            ))}
-          </div>
-        </section>
+        {relatedLinks.length > 0 ? (
+          <section className="mt-card p-5 md:p-8">
+            <h2 className="text-xl font-extrabold text-slate-900 md:text-2xl">함께 보면 판단이 쉬운 페이지</h2>
+            <div className="mt-4 divide-y divide-slate-100">
+              {relatedLinks.map((item) => (
+                <Link key={item.href} href={item.href} className="group flex items-start justify-between gap-3 py-4 first:pt-1 last:pb-1">
+                  <span>
+                    <span className="block text-sm font-extrabold leading-6 text-slate-900 group-hover:text-amber-700 md:text-base">{item.title}</span>
+                    <span className="mt-1 block text-xs leading-5 text-slate-500 md:text-sm md:leading-6">{item.description}</span>
+                  </span>
+                  <ArrowRight className="mt-1 shrink-0 text-slate-300 group-hover:text-amber-600" size={18} />
+                </Link>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         <section className="mt-card-soft p-5 md:p-8">
           <h2 className="text-xl font-extrabold text-slate-900 md:text-2xl">자주 묻는 질문</h2>
