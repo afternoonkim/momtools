@@ -96,7 +96,7 @@ export async function generateMetadata({ params }: { params: Promise<RouteParams
   const title = `${shortName} 출산지원금 2026 첫째 둘째 예상 금액 | MomTools`;
   const description =
     `${displayName} 출산지원금을 첫만남이용권, 부모급여, 아동수당, 지자체 출산지원금을 먼저 합산해 ` +
-    `첫째 ${result.formattedTotal}, 둘째 ${secondResult.formattedTotal} 예상 금액을 바로 확인할 수 있어요. ` +
+    `첫째 ${result.formattedTotal}, 둘째 ${secondResult.formattedTotal}의 여러 해 비교액을 확인할 수 있어요. ` +
     `${shortName} 출산지원금 신청 조건과 지급 방식까지 한 번에 살펴보세요.`;
 
   const keywords = Array.from(
@@ -156,6 +156,15 @@ export default async function RegionalBirthSupportCalculatorPage({ params }: { p
   const fourthResult = calculateBirthSupport(region.regionCode, "fourthPlus");
 
   const localBenefits = region.benefits.filter((benefit) => benefit.isLocalSupport);
+  const sameLocalAmountAcrossBirthOrders = [secondResult, thirdResult, fourthResult]
+    .every((result) => result.localSupportAmount === firstResult.localSupportAmount);
+  const isCheongju = region.regionCode === "chungbuk-cheongju";
+  const residenceAnswer = isCheongju
+    ? "충북 출산육아수당은 부모 중 한 명과 아동이 충북에 함께 주민등록을 두고 계속 거주하는지가 중요해요. 다른 시·도에서 전입했다면 전입일에 따라 지급액이 달라질 수 있으니 주소지 읍·면·동 행정복지센터에 확인하세요."
+    : "지원 항목마다 출생일·출생신고일·신청일 중 어느 날을 기준으로 주소나 거주기간을 보는지가 달라요. 위의 거주조건을 확인하고, 최근 전입했다면 전입일과 출생일을 가지고 관할 주민센터에 문의하세요.";
+  const applicationAnswer = isCheongju
+    ? "전국 공통 지원은 출생신고 후 정부24 행복출산에서 확인하세요. 충북 출산육아수당은 충북 가치자람 또는 아동 주소지 읍·면·동 행정복지센터에서 별도로 신청할 수 있어요. 전입신고만으로 자동 신청되지 않습니다."
+    : "출생신고 후 정부24 행복출산에서 전국 공통 지원을 확인할 수 있어요. 지자체 지원은 별도 신청이 필요할 수 있으니 위의 항목별 신청방법과 신청기간을 먼저 확인하세요.";
   const pageUrl = buildCanonical(`/tools/birth-support-calculator/${region.regionCode}`);
 
   const jsonLd = {
@@ -206,7 +215,7 @@ export default async function RegionalBirthSupportCalculatorPage({ params }: { p
             name: `${shortName} 출산지원금은 어떻게 신청하나요?`,
             acceptedAnswer: {
               "@type": "Answer",
-              text: `출생신고 후 정부24 행복출산 원스톱서비스 또는 ${displayName} 관할 주민센터에서 신청할 수 있고, 일부 항목은 별도 보건소·복지로 신청이 필요합니다. 거주기간과 신청기한 조건은 항목마다 다르므로 계산 결과 아래 안내를 함께 확인해 보세요.`,
+              text: applicationAnswer,
             },
           },
         ],
@@ -252,27 +261,31 @@ export default async function RegionalBirthSupportCalculatorPage({ params }: { p
           initialBirthOrder="first"
         />
 
-        <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-          <article className="mt-card p-6">
-            <div className="text-sm font-semibold text-amber-600">첫째아 예상</div>
-            <h2 className="mt-3 text-2xl font-black text-slate-900">{firstResult.formattedTotal}</h2>
-            <p className="mt-3 text-sm leading-7 text-slate-600">전국 공통 지원금 + {shortName} 지자체 지원금을 합산한 첫째아 예상 합계입니다.</p>
-          </article>
-          <article className="mt-card p-6">
-            <div className="text-sm font-semibold text-amber-600">둘째아 예상</div>
-            <h2 className="mt-3 text-2xl font-black text-slate-900">{secondResult.formattedTotal}</h2>
-            <p className="mt-3 text-sm leading-7 text-slate-600">{shortName} 둘째아부터 추가되는 다자녀 지원과 첫만남이용권 증액분이 함께 들어간 예상 금액이에요.</p>
-          </article>
-          <article className="mt-card p-6">
-            <div className="text-sm font-semibold text-amber-600">셋째아 예상</div>
-            <h2 className="mt-3 text-2xl font-black text-slate-900">{thirdResult.formattedTotal}</h2>
-            <p className="mt-3 text-sm leading-7 text-slate-600">{shortName} 셋째아 이상에서 받을 수 있는 다자녀 지자체 지원금 증액 기준 예상 금액입니다.</p>
-          </article>
-          <article className="mt-card p-6">
-            <div className="text-sm font-semibold text-amber-600">넷째 이상 예상</div>
-            <h2 className="mt-3 text-2xl font-black text-slate-900">{fourthResult.formattedTotal}</h2>
-            <p className="mt-3 text-sm leading-7 text-slate-600">넷째 이상은 {shortName} 조례에 따른 추가 지원이 큰 폭으로 적용될 수 있어 따로 확인해 보세요.</p>
-          </article>
+        <section aria-label="출생 순위별 장기 지원액 비교">
+          <h2 className="mt-title-md">출생 순위별로 여러 해의 지원 기준액 비교</h2>
+          <p className="mt-2 text-sm leading-7 text-slate-600">
+            지금 받는 금액이 아니라 전국 공통 지원과 지역 지원의 등록액을 합한 비교값입니다.
+            {sameLocalAmountAcrossBirthOrders
+              ? " 계산에 포함된 지역 지원액은 출생 순위별로 같아요."
+              : " 계산에 포함된 지역 지원액은 출생 순위에 따라 달라요."}
+          </p>
+          {isCheongju ? (
+            <p className="mt-2 text-sm leading-7 text-slate-600">
+              충북 출산육아수당은 출생 순위와 무관하게 아동 1인당 총 1,000만 원(요건 충족 시)입니다.
+              2024년 이후 출생아는 1~6세에 나눠 받고, 계산기에서 첫째와 둘째 이상 금액이 다른 것은 전국 공통 첫만남이용권 때문이에요.
+            </p>
+          ) : null}
+          <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+            {[firstResult, secondResult, thirdResult, fourthResult].map((result) => (
+              <article key={result.birthOrder} className="mt-card p-6">
+                <h3 className="text-sm font-semibold text-amber-600">{result.birthOrderLabel} 비교액</h3>
+                <p className="mt-3 text-2xl font-black text-slate-900">{result.formattedTotal}</p>
+                <p className="mt-3 text-sm leading-7 text-slate-600">
+                  전국 공통 {result.formattedCommonSupport} · 계산에 포함된 지역 지원 {result.formattedLocalSupport}
+                </p>
+              </article>
+            ))}
+          </div>
         </section>
 
         <ContentUpdateNote
@@ -287,6 +300,9 @@ export default async function RegionalBirthSupportCalculatorPage({ params }: { p
             <section className="mt-detail-body">
             <div className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-600">{shortName} 지자체 지원 항목</div>
             <h2 className="mt-title-md mt-3">{displayName} 출산지원금 항목별 자세히 보기</h2>
+            <a href={region.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-chip-link mt-3">
+              {region.sourceName} 보기
+            </a>
             <div className="mt-5 space-y-4">
               {localBenefits.map((benefit) => (
                 <article key={benefit.id} className="rounded-3xl border border-amber-100 bg-amber-50/40 p-5">
@@ -300,15 +316,16 @@ export default async function RegionalBirthSupportCalculatorPage({ params }: { p
                       <b className="text-slate-900">금액</b>: {benefit.displayValue || formatWon(benefit.amountByBirthOrder.first)}
                     </div>
                     <div>
-                      <b className="text-slate-900">신청기한</b>: {benefit.applicationPeriod}
+                      <b className="text-slate-900">언제 신청하나요?</b>: {benefit.applicationPeriod}
                     </div>
                     <div>
-                      <b className="text-slate-900">신청방법</b>: {benefit.applicationMethod}
+                      <b className="text-slate-900">어디서 신청하나요?</b>: {benefit.applicationMethod}
                     </div>
                     <div>
                       <b className="text-slate-900">문의</b>: {benefit.contact}
                     </div>
                   </div>
+                  {benefit.note ? <p className="mt-3 text-sm leading-7 text-slate-600">{benefit.note}</p> : null}
                   {benefit.residenceCondition ? (
                     <p className="mt-3 text-sm leading-7 text-slate-600">
                       <b className="text-slate-800">거주조건</b>: {benefit.residenceCondition}
@@ -329,16 +346,13 @@ export default async function RegionalBirthSupportCalculatorPage({ params }: { p
             <article className="rounded-3xl border border-slate-100 bg-white p-5">
               <h3 className="text-base font-semibold text-slate-900">{shortName} 출산지원금은 어떻게 신청하나요?</h3>
               <p className="mt-3 text-sm leading-7 text-slate-600 md:text-base">
-                출생신고 후 정부24 행복출산 원스톱서비스에서 첫만남이용권·부모급여·아동수당과 함께 신청할 수 있고,
-                {displayName} 자체 지원금은 관할 주민센터 또는 보건소에서 별도 신청이 필요한 경우가 있어요.
-                항목마다 신청기한과 거주기간 조건이 다르니 계산 결과 아래 항목별 안내를 함께 확인해 보세요.
+                {applicationAnswer}
               </p>
             </article>
             <article className="rounded-3xl border border-slate-100 bg-white p-5">
               <h3 className="text-base font-semibold text-slate-900">전입한 지 얼마 안 됐는데 {shortName} 출산지원금을 받을 수 있나요?</h3>
               <p className="mt-3 text-sm leading-7 text-slate-600 md:text-base">
-                지역마다 출생일 또는 신청일 기준 거주기간 조건이 다릅니다. {shortName}은 항목별로 3개월·6개월·12개월
-                거주 조건이 적용될 수 있으니, 각 항목의 “거주조건” 안내를 보고 우리 집 전입일을 함께 비교해 보세요.
+                {residenceAnswer}
               </p>
             </article>
             <article className="rounded-3xl border border-slate-100 bg-white p-5">

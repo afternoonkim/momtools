@@ -37,13 +37,12 @@ const checklistSections = [
     badge: "잠자리 환경",
     tone: "amber",
     summary:
-      "신생아는 잠자는 시간이 길고 수면 환경이 중요해요. 안전하고 단순한 잠자리 구성이 우선이에요.",
+      "낮잠이든 밤잠이든 아기는 등을 대고 눕히고, 잠자리에는 담요나 베개를 두지 않아요.",
     items: [
-      "아기 침구와 수면조끼",
-      "속싸개 또는 계절에 맞는 얇은 담요",
-      "아기 침대 또는 안전한 수면 공간",
-      "방 온도와 습도 확인용 기본 도구",
-      "잠자리 주변에 불필요한 쿠션이나 소품 없는지 점검",
+      "아기를 등을 대고 눕힐 별도 잠자리 마련",
+      "단단하고 평평한 매트리스에 꼭 맞는 시트 씌우기",
+      "잠자리에서 담요, 베개, 쿠션, 범퍼, 인형 빼기",
+      "얼굴과 머리를 가리지 않고 덥게 입히지 않기",
     ],
   },
   {
@@ -111,7 +110,7 @@ export default function NewbornPrepChecklistClient() {
           <p className="mt-text-main mt-3">기저귀, 수유용품, 위생용품, 수면 환경처럼 신생아 시기에 자주 쓰는 항목을 우선순위대로 정리했습니다.</p>
           <div className="mt-mobile-note mt-4">
             <strong className="text-slate-900">먼저 볼 기준</strong>
-            <p className="mt-1">많이 사두기보다 매일 쓰는 기본 용품부터 준비하세요.</p>
+            <p className="mt-1">기본 용품은 조금씩 준비하세요. 잠자리에는 매트리스에 꼭 맞는 시트만 씌우고, 담요나 베개를 두지 마세요.</p>
           </div>
         </header>
 
@@ -147,6 +146,9 @@ export default function NewbornPrepChecklistClient() {
 
         <section className="mt-card p-4 md:p-6">
           <h2 className="mt-title-md">확인할 때 기억할 점</h2>
+          <a href="https://www.cdc.gov/sudden-infant-death/sleep-safely/" target="_blank" rel="noreferrer" className="mt-chip-link mt-3 inline-flex">
+            미국 CDC 영아 안전 수면 안내
+          </a>
           <ul className="mt-4 space-y-2 text-sm leading-7 text-slate-600">
             <li className="mt-compact-row">처음부터 모든 항목을 완벽하게 준비하기보다, 오늘 바로 필요한 항목부터 체크하세요.</li>
             <li className="mt-compact-row">병원, 조리원, 어린이집 안내문처럼 실제 상황에 따라 달라지는 기준은 마지막에 다시 확인하세요.</li>

@@ -28,7 +28,7 @@ export default function BirthSupportCalculatorClient() {
     return (
       <section className="mt-card overflow-hidden p-0" suppressHydrationWarning>
         <div className="border-b border-amber-100 bg-gradient-to-br from-amber-50 via-white to-sky-50 p-6 md:p-8">
-          <span className="mt-badge">지역별 출산지원금 데이터 적용</span>
+          <span className="mt-badge">사는 지역의 출산지원금 비교</span>
           <h2 className="mt-title-lg mt-4">출산지원금 계산기를 불러오는 중입니다</h2>
           <p className="mt-text-sub mt-3 max-w-3xl">
             거주 지역과 출생 순위를 선택하면 전국 공통 지원금과 지자체 출산지원금을 함께 계산해 보여드립니다.
@@ -47,10 +47,10 @@ export default function BirthSupportCalculatorClient() {
       <div className="border-b border-amber-100 bg-gradient-to-br from-amber-50 via-white to-sky-50 p-6 md:p-8">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <span className="mt-badge">지역별 출산지원금 데이터 적용</span>
+            <span className="mt-badge">사는 지역의 출산지원금 비교</span>
             <h2 className="mt-title-lg mt-4">사는 지역과 출생 순위를 선택해 예상 지원금을 계산해 보세요</h2>
             <p className="mt-text-sub mt-3 max-w-3xl">
-              2026년 전국 공통 지원금 기준과 제주도·경남·경북·전남·전북·충남·충북·경기·강원·세종·울산·대전·광주·인천·대구·부산·서울 지역별 상세 자료를 반영했습니다. 지역과 출생 순위를 선택하면 첫만남이용권, 부모급여, 아동수당, 지자체 출산지원금을 먼저 계산하고, 가정양육수당처럼 조건에 따라 달라지는 지원은 별도로 안내합니다.
+              사는 곳과 출생 순위를 고르면 여러 해에 걸친 공통 지원과 지역 지원의 기준액을 비교할 수 있어요. 가정양육수당은 조건에 따라 달라져 별도로 보여드려요.
             </p>
           </div>
           <div className="rounded-3xl bg-white/80 p-4 text-sm text-slate-600 shadow-sm ring-1 ring-amber-100">
@@ -103,7 +103,7 @@ export default function BirthSupportCalculatorClient() {
           <div className="rounded-3xl border border-slate-100 bg-slate-50 p-5 text-sm leading-7 text-slate-600">
             <div className="font-semibold text-slate-800">계산 기준</div>
             <p className="mt-2">
-              총액은 첫만남이용권, 부모급여, 아동수당, 선택한 지역의 지자체 지원금을 합산했습니다. 부모급여는 0세 월 100만 원·1세 월 50만 원 기준이며, 아동수당은 거주 시·도에 따라 수도권 월 10만 원 또는 비수도권 월 10.5만 원 기준으로 적용됩니다. 가정양육수당은 어린이집·유치원 이용 여부에 따라 달라져 별도로 안내합니다.
+              총액은 첫만남이용권, 부모급여, 아동수당(2026년 연령 상한을 108개월에 적용한 비교액), 지자체 지원 기준액을 여러 해에 걸쳐 더한 값입니다. 부모급여는 0세 월 100만 원·1세 월 50만 원 기준이며, 아동수당은 거주 시·도에 따라 수도권 월 10만 원 또는 비수도권 월 10.5만 원을 기본 비교 기준으로 사용합니다. 인구감소지역 등 일부 지역은 다를 수 있습니다. 가정양육수당은 어린이집·유치원 이용 여부에 따라 달라져 별도로 안내합니다.
             </p>
           </div>
         </div>
@@ -111,11 +111,11 @@ export default function BirthSupportCalculatorClient() {
         <div className="space-y-4">
           <div className="rounded-[2rem] bg-slate-900 p-6 text-white shadow-xl">
             <div className="flex items-center gap-3 text-sm font-semibold text-amber-200">
-              <Calculator size={18} /> 기본 예상 지원금
+              <Calculator size={18} /> 여러 해의 지원 기준액 비교
             </div>
             <div className="mt-5 text-4xl font-black tracking-tight md:text-5xl">{result.formattedTotal}</div>
             <p className="mt-3 text-sm leading-7 text-slate-300">
-              {result.region.sido} {result.region.sigungu === "전체" ? "" : result.region.sigungu} 기준 {result.birthOrderLabel} 출산·양육 과정에서 받을 수 있는 전국 공통 기본 지원과 지자체 지원을 합산한 예상 금액입니다. 조건부 지원은 아래 항목에서 따로 확인해 주세요.
+              {result.region.sido} {result.region.sigungu === "전체" ? "" : result.region.sigungu} 기준 {result.birthOrderLabel} 출산·양육 과정의 전국 공통 지원과 지자체 지원 기준액을 더한 비교값입니다. 지금 받을 현금이나 실제 수령액은 아니에요.
             </p>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
               <div className="rounded-3xl bg-white/10 p-4">
@@ -150,6 +150,9 @@ export default function BirthSupportCalculatorClient() {
                     <div className="text-xs font-semibold text-amber-600">{item.category} · {item.paymentType}</div>
                     <h3 className="mt-1 text-lg font-bold text-slate-900">{item.name}</h3>
                     <p className="mt-2 text-sm leading-7 text-slate-600">{item.displayValue}</p>
+                    {item.isLocalSupport ? (
+                      <a href={result.region.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm font-semibold text-amber-800 underline">지역 공식 안내 보기</a>
+                    ) : null}
                     {item.isConditional ? (
                       <p className="mt-2 inline-flex rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">조건 충족 시 추가 가능: 어린이집·유치원 이용 여부에 따라 달라져요</p>
                     ) : null}
@@ -162,8 +165,8 @@ export default function BirthSupportCalculatorClient() {
                 <div className="mt-4 grid gap-3 text-sm leading-7 text-slate-600 md:grid-cols-2">
                   <div className="rounded-2xl bg-slate-50 p-4"><b className="text-slate-800">지원대상</b><br />{item.target}</div>
                   <div className="rounded-2xl bg-slate-50 p-4"><b className="text-slate-800">거주조건</b><br />{item.residenceCondition}</div>
-                  <div className="rounded-2xl bg-slate-50 p-4"><b className="text-slate-800">신청기간</b><br />{item.applicationPeriod}</div>
-                  <div className="rounded-2xl bg-slate-50 p-4"><b className="text-slate-800">신청방법</b><br />{item.applicationMethod}</div>
+                  <div className="rounded-2xl bg-slate-50 p-4"><b className="text-slate-800">언제 신청하나요?</b><br />{item.applicationPeriod}</div>
+                  <div className="rounded-2xl bg-slate-50 p-4"><b className="text-slate-800">어디서 신청하나요?</b><br />{item.applicationMethod}</div>
                 </div>
               </article>
             ))}

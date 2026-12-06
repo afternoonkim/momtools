@@ -10,7 +10,7 @@ import {
   isParentingProductGuidePublic,
 } from "@/data/parentingProductGuides";
 import { buildCanonical } from "@/lib/content-meta";
-import { COUPANG_PARTNERS_DISCLOSURE } from "@/lib/coupang-partners";
+import { COUPANG_PARTNERS_DISCLOSURE, isCoupangGuidanceOnlyPage } from "@/lib/coupang-partners";
 
 type Params = { slug: string };
 
@@ -63,6 +63,7 @@ export default async function ParentingProductGuidePage({ params }: { params: Pr
   const relatedGuides = getRelatedParentingProductGuides(guide);
   const relatedLinks = guide.relatedLinks.filter(({ href }) => !/^\/development-check(?:[/?#]|$)/.test(href));
   const pagePath = `/parenting-products/${guide.slug}`;
+  const hasProductAdPlacement = !isCoupangGuidanceOnlyPage(pagePath);
   const pageUrl = buildCanonical(pagePath);
   const modifiedTime = getParentingProductGuideModifiedAt(guide);
   const jsonLd = {
@@ -121,12 +122,14 @@ export default async function ParentingProductGuidePage({ params }: { params: Pr
             {guide.title}
           </h1>
           <p className="mt-4 text-sm leading-7 text-slate-600 md:text-base md:leading-8">{guide.summary}</p>
-          <p className="mt-4 rounded-2xl border border-orange-100 bg-orange-50 px-4 py-3 text-xs font-semibold leading-6 text-orange-800">
-            {COUPANG_PARTNERS_DISCLOSURE}
-          </p>
+          {hasProductAdPlacement ? (
+            <p className="mt-4 rounded-2xl border border-orange-100 bg-orange-50 px-4 py-3 text-xs font-semibold leading-6 text-orange-800">
+              {COUPANG_PARTNERS_DISCLOSURE}
+            </p>
+          ) : null}
         </header>
 
-        <section data-coupang-product-anchor="true" className="rounded-2xl border border-amber-200 bg-amber-50/80 p-5 md:p-7">
+        <section className="rounded-2xl border border-amber-200 bg-amber-50/80 p-5 md:p-7">
           <p className="text-xs font-extrabold text-amber-700">먼저 보는 결론</p>
           <h2 className="mt-2 text-lg font-extrabold leading-7 text-slate-900 md:text-xl">지금 선택 기준은 이것이에요</h2>
           <p className="mt-3 text-sm leading-7 text-slate-700 md:text-base md:leading-8">{guide.quickAnswer}</p>
@@ -180,7 +183,10 @@ export default async function ParentingProductGuidePage({ params }: { params: Pr
           </div>
         </section>
 
-        <section className="rounded-2xl border border-emerald-100 bg-emerald-50 p-5 md:p-6">
+        <section
+          data-coupang-product-anchor={hasProductAdPlacement ? "true" : undefined}
+          className="rounded-2xl border border-emerald-100 bg-emerald-50 p-5 md:p-6"
+        >
           <p className="text-xs font-extrabold text-emerald-700">오늘 바로 할 일</p>
           <p className="mt-2 text-base font-bold leading-7 text-slate-900 md:text-lg">{guide.simpleAction}</p>
         </section>

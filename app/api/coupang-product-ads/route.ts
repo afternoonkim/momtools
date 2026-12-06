@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { unstable_cache } from "next/cache";
-import { normalizeCoupangPathname, shouldShowCoupangProductAds } from "@/lib/coupang-partners";
+import { COUPANG_PRODUCT_AD_VERSION, normalizeCoupangPathname, shouldShowCoupangProductAds } from "@/lib/coupang-partners";
 import { getMatchedCoupangProductAds } from "@/lib/repositories/coupang-product-ads-db";
 
 export const runtime = "nodejs";
@@ -17,7 +17,7 @@ const MANUAL_FALLBACK_RESPONSE_HEADERS = {
 // pathname별 결과를 서버 캐시에 보관해 동일 페이지 요청이 반복되어도 DB를 매번 조회하지 않습니다.
 const getCachedMatchedCoupangProductAds = unstable_cache(
   async (pathname: string) => getMatchedCoupangProductAds(pathname),
-  ["coupang-product-ads-v1"],
+  [`coupang-product-ads-v${COUPANG_PRODUCT_AD_VERSION}`],
   { revalidate: 3600 },
 );
 
@@ -36,9 +36,12 @@ export async function GET(request: NextRequest) {
     }
 
     const hasApiItem = items.some((item) => item.source === "api");
+    const isCurrentVersion = request.nextUrl.searchParams.get("v") === COUPANG_PRODUCT_AD_VERSION;
     return NextResponse.json(
       { items },
-      { headers: hasApiItem ? API_PRODUCT_RESPONSE_HEADERS : MANUAL_FALLBACK_RESPONSE_HEADERS },
+      { headers: isCurrentVersion
+        ? (hasApiItem ? API_PRODUCT_RESPONSE_HEADERS : MANUAL_FALLBACK_RESPONSE_HEADERS)
+        : EMPTY_RESPONSE_HEADERS },
     );
   } catch (error) {
     console.error("쿠팡 맞춤 상품 광고 조회 실패", error);

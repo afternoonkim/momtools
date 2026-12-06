@@ -34,6 +34,8 @@ export const COUPANG_PARTNERS = {
 export const COUPANG_PARTNERS_DISCLOSURE =
   "이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
 
+export const COUPANG_PRODUCT_AD_VERSION = "2";
+
 const GLOBAL_COUPANG_EXCLUDED_PATH_PREFIXES = [
   "/auth",
   "/cal",
@@ -60,12 +62,46 @@ const GLOBAL_COUPANG_EXCLUDED_PATHS = new Set<string>([
   "/parenting-products",
 ] as const);
 
-const GLOBAL_COUPANG_EXCLUDED_PATH_PATTERNS = [
-  /^\/policy\/birth-support-calculator(?:\/.*)?$/,
+// Keep care decisions, public services and newborn sleep guidance distraction-free.
+// This applies to the shared banner as well as the product-card API and UI.
+const COUPANG_GUIDANCE_ONLY_PREFIXES = [
+  "/health",
+  "/family-health-qna",
+  "/qna/health",
+  "/qna/growth",
+  "/policy",
+  "/tools/vaccine-schedule",
+  "/cal/vaccine-schedule",
+  "/tools/infant-checkup",
+  "/tools/growth-percentile",
+  "/cal/growth-percentile",
+  "/tools/birth-support-calculator",
+  "/info/family-finance",
+  "/info/childcare-portal",
+  "/info/newborn",
+  "/baby-food/toddler-meals",
+  "/info/train-with-toddler",
+  "/checklists/newborn",
+  "/checklists/newborn-prep",
+  "/monthly-guide/0-month",
+  "/moonlight-hospitals",
+  "/parenting-products/newborn-baby-pillow-safe-sleep-flat-surface-guide",
+  "/parenting-products/crib-bumper-guard-safe-sleep-empty-crib-guide",
+  "/parenting-products/baby-reflux-wedge-pillow-incline-sleep-use-guide",
+  "/parenting-products/car-seat-infant-insert-aftermarket-manufacturer-guide",
+  "/parenting-products/car-seat-harness-cover-neck-pillow-aftermarket-guide",
 ] as const;
 
 export function normalizeCoupangPathname(pathname: string) {
-  return pathname.split("?")[0]?.replace(/\/$/, "") || "/";
+  return pathname.split(/[?#]/)[0]?.replace(/\/+$/, "") || "/";
+}
+
+function matchesPathPrefix(pathname: string, prefixes: readonly string[]) {
+  return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
+
+export function isCoupangGuidanceOnlyPage(pathname: string) {
+  return matchesPathPrefix(normalizeCoupangPathname(pathname), COUPANG_GUIDANCE_ONLY_PREFIXES);
 }
 
 export function shouldShowGlobalCoupangPartnersAd(pathname: string) {
@@ -73,19 +109,9 @@ export function shouldShowGlobalCoupangPartnersAd(pathname: string) {
 
   const normalizedPathname = normalizeCoupangPathname(pathname);
 
-  if (GLOBAL_COUPANG_EXCLUDED_PATHS.has(normalizedPathname)) return false;
-
-  if (
-    GLOBAL_COUPANG_EXCLUDED_PATH_PREFIXES.some(
-      (prefix) => normalizedPathname === prefix || normalizedPathname.startsWith(`${prefix}/`),
-    )
-  ) {
-    return false;
-  }
-
-  return !GLOBAL_COUPANG_EXCLUDED_PATH_PATTERNS.some((pattern) =>
-    pattern.test(normalizedPathname),
-  );
+  return !GLOBAL_COUPANG_EXCLUDED_PATHS.has(normalizedPathname) &&
+    !matchesPathPrefix(normalizedPathname, GLOBAL_COUPANG_EXCLUDED_PATH_PREFIXES) &&
+    !isCoupangGuidanceOnlyPage(normalizedPathname);
 }
 
 
@@ -116,11 +142,9 @@ export function shouldShowCoupangProductAds(pathname: string) {
   if (!COUPANG_PARTNERS.enabled) return false;
   const normalizedPathname = normalizeCoupangPathname(pathname);
 
-  if (PRODUCT_AD_EXCLUDED_PATHS.has(normalizedPathname)) return false;
-
-  return !PRODUCT_AD_EXCLUDED_PATH_PREFIXES.some(
-    (prefix) => normalizedPathname === prefix || normalizedPathname.startsWith(`${prefix}/`),
-  );
+  return !PRODUCT_AD_EXCLUDED_PATHS.has(normalizedPathname) &&
+    !matchesPathPrefix(normalizedPathname, PRODUCT_AD_EXCLUDED_PATH_PREFIXES) &&
+    !isCoupangGuidanceOnlyPage(normalizedPathname);
 }
 
 export function getGlobalCoupangPartnerBanners(): CoupangPartnersBannerConfig[] {

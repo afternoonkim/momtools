@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   COUPANG_PARTNERS,
   COUPANG_PARTNERS_DISCLOSURE,
+  COUPANG_PRODUCT_AD_VERSION,
   shouldShowCoupangProductAds,
 } from "@/lib/coupang-partners";
 
@@ -200,8 +201,8 @@ function ProductAdCard({ item }: { item: CoupangProductAdItem }) {
 
 export default function GlobalCoupangProductAd() {
   const pathname = usePathname() || "/";
-  const [items, setItems] = useState<CoupangProductAdItem[]>([]);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [loaded, setLoaded] = useState<{ pathname: string; items: CoupangProductAdItem[] } | null>(null);
+  const items = loaded?.pathname === pathname ? loaded.items : [];
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
   const shouldTryLoad = useMemo(
     () => COUPANG_PARTNERS.enabled && shouldShowCoupangProductAds(pathname),
@@ -209,22 +210,12 @@ export default function GlobalCoupangProductAd() {
   );
 
   useEffect(() => {
-    if (!shouldTryLoad) {
-      removeProductPlacements();
-      const timer = window.setTimeout(() => {
-        setItems([]);
-        setIsLoaded(false);
-        setPortalTarget(null);
-      }, 0);
-      return () => window.clearTimeout(timer);
-    }
+    if (!shouldTryLoad) return;
 
     const controller = new AbortController();
-    const pendingTimer = window.setTimeout(() => {
-      setIsLoaded(false);
-    }, 0);
+    const query = new URLSearchParams({ path: pathname, v: COUPANG_PRODUCT_AD_VERSION });
 
-    fetch(`/api/coupang-product-ads?path=${encodeURIComponent(pathname)}`, {
+    fetch(`/api/coupang-product-ads?${query}`, {
       signal: controller.signal,
     })
       .then(async (response) => {
@@ -233,23 +224,18 @@ export default function GlobalCoupangProductAd() {
       })
       .then((payload) => {
         if (controller.signal.aborted) return;
-        setItems((payload.items ?? []).filter((item) => item.partnerUrl.trim().length > 0));
-        setIsLoaded(true);
+        setLoaded({ pathname, items: (payload.items ?? []).filter((item) => item.partnerUrl.trim().length > 0) });
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         console.error("쿠팡 맞춤 상품 광고 로드 실패", error);
-        setItems([]);
-        setIsLoaded(true);
+        setLoaded({ pathname, items: [] });
       });
 
-    return () => {
-      window.clearTimeout(pendingTimer);
-      controller.abort();
-    };
+    return () => controller.abort();
   }, [pathname, shouldTryLoad]);
 
-  const shouldShow = shouldTryLoad && isLoaded && items.length > 0;
+  const shouldShow = shouldTryLoad && items.length > 0;
 
   useEffect(() => {
     if (!shouldShow) {
@@ -295,15 +281,13 @@ export default function GlobalCoupangProductAd() {
   if (!shouldShow || !portalTarget) return null;
 
   return createPortal(
-    <aside aria-label="페이지 내용과 관련된 육아용품" className="my-4 w-full">
+    <aside aria-label="쿠팡 제휴 상품" className="my-4 w-full">
       <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 shadow-sm md:p-4">
         <div className="px-1">
           <p className="text-sm font-extrabold text-slate-900 md:text-base">
-            이 내용과 함께 확인하면 좋은 육아용품
+            쿠팡에서 확인할 수 있는 관련 용품
           </p>
-          <p className="mt-1 text-xs leading-5 text-slate-500 md:text-sm">
-            현재 페이지와 관련된 준비물을 최대 3개만 골라 보여드려요.
-          </p>
+          <p className="mt-1 text-xs leading-5 text-slate-500">{COUPANG_PARTNERS_DISCLOSURE}</p>
         </div>
 
         <div className="mt-3 grid gap-2.5">
@@ -311,10 +295,6 @@ export default function GlobalCoupangProductAd() {
             <ProductAdCard key={`${item.categorySlug}-${item.id}`} item={item} />
           ))}
         </div>
-
-        <p className="mt-3 rounded-xl border border-slate-200 bg-white/70 px-3 py-2 text-center text-[11px] font-medium leading-5 text-slate-500">
-          {COUPANG_PARTNERS_DISCLOSURE}
-        </p>
       </div>
     </aside>,
     portalTarget,

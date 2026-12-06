@@ -19,7 +19,7 @@ export default function ChecklistHubPage() {
     <div className="mt-page">
       <div className="mt-container space-y-5 md:space-y-6">
         <section className="mt-page-hero">
-          <span className="mt-badge">기록하기</span>
+          <span className="mt-badge">준비물 확인</span>
           <h1 className="mt-title-xl mt-4">준비물이 많을수록 체크리스트로 가볍게 정리하세요</h1>
           <p className="mt-text-main mt-3 max-w-3xl">
             출산, 신생아, 이유식, 어린이집 준비처럼 반복해서 확인할 항목만 간단히 모았습니다.

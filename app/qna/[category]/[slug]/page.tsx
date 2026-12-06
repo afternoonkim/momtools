@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { qnaCategories, type QnaCategory, type QnaEntry } from "@/data/qna";
+import { coldHandsFeetQna } from "@/data/qnaReviewed";
 import { getQnaEntryFromDb, getRelatedQnaFromDb } from "@/lib/repositories/qna-db";
 import { buildQnaLongtailContent, type QnaLongtailContent } from "@/lib/qna-longtail";
 import { healthGuideItems } from "@/data/healthGuides";
@@ -18,6 +19,30 @@ type RelatedLink = {
 
 const QNA_PUBLISHED_ON = "2026-04-09";
 const QNA_UPDATED_ON = "2026-04-27";
+
+function isColdHandsFeet(category: QnaCategory, slug: string) {
+  return category === "health" && slug === "cold-hands-feet";
+}
+
+function buildPublishedQnaContent(item: QnaEntry, category: QnaCategory): QnaLongtailContent {
+  const base = buildQnaLongtailContent(item, category);
+  const reviewed = isColdHandsFeet(category, item.slug);
+  return {
+    ...base,
+    heroLead: reviewed ? item.summary : `${item.topic} 관련 고민이라면, 집에서 먼저 확인할 점과 상담이 필요한 경우를 살펴보세요.`,
+    oneLineAnswer: reviewed ? base.oneLineAnswer.replace(item.caution, "").trim() : base.oneLineAnswer,
+    quickSummary: base.quickSummary
+      .filter((point) => !reviewed || point !== item.caution)
+      .map((point) => point.replace("를 먼저 적어두면 상담", " 항목을 먼저 적어두면 상담")),
+  };
+}
+
+async function getPublishedQna(category: QnaCategory, slug: string) {
+  // Use the reviewed copy for this page until the older database copy is updated.
+  return isColdHandsFeet(category, slug)
+    ? coldHandsFeetQna
+    : getQnaEntryFromDb(category, slug);
+}
 
 const categoryObservationTitle: Record<QnaCategory, string> = {
   health: "이 증상을 볼 때 특히 먼저 확인할 점",
@@ -165,7 +190,7 @@ function buildFaqItems(
       : []),
     {
       question: `${item.topic} 상황에서 어떤 기록을 남기면 도움이 되나요?`,
-      answer: content.recordItems.join(" "),
+      answer: content.recordItems.join(", "),
     },
     {
       question: `${item.topic} 상황에서 언제 상담을 더 서둘러야 하나요?`,
@@ -183,9 +208,9 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { category, slug } = await params;
   if (!(category in qnaCategories)) return {};
   const typed = category as QnaCategory;
-  const item = await getQnaEntryFromDb(typed, slug);
+  const item = await getPublishedQna(typed, slug);
   if (!item) return {};
-  const content = buildQnaLongtailContent(item, typed);
+  const content = buildPublishedQnaContent(item, typed);
   const url = `https://momtools.kr/qna/${category}/${slug}`;
 
   return {
@@ -210,10 +235,10 @@ export default async function QnaDetailPage({ params }: { params: Promise<Params
   const { category, slug } = await params;
   if (!(category in qnaCategories)) notFound();
   const typed = category as QnaCategory;
-  const item = await getQnaEntryFromDb(typed, slug);
+  const item = await getPublishedQna(typed, slug);
   if (!item) notFound();
 
-  const content = buildQnaLongtailContent(item, typed);
+  const content = buildPublishedQnaContent(item, typed);
   const related = await getRelatedQnaFromDb(typed, slug, 6);
   const relatedHealthGuides = typed === "health" ? getRelatedHealthGuideLinks(item) : [];
   const faqs = buildFaqItems(item, typed, content);
@@ -271,6 +296,7 @@ export default async function QnaDetailPage({ params }: { params: Promise<Params
     ],
   };
 
+  const coldHandsFeet = isColdHandsFeet(typed, slug);
   const firstChecks = content.situationCards[0]?.points ?? [];
   const homeActions = content.situationCards[1]?.points ?? [];
   const comparePoints = content.situationCards[2]?.points ?? [];
@@ -307,6 +333,14 @@ export default async function QnaDetailPage({ params }: { params: Promise<Params
           </div>
         </section>
 
+        {coldHandsFeet ? (
+          <section id="when-help" className="rounded-2xl bg-rose-50 px-4 py-3">
+            <h2 className="mt-app-section-title-danger">바로 도움을 받아야 할 때</h2>
+            <p className="mt-app-section-desc text-rose-900">{item.caution}</p>
+            <a href="https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=6951" target="_blank" rel="noreferrer" className="mt-chip-link mt-3 inline-flex">질병관리청 소아 발열 대처법</a>
+          </section>
+        ) : null}
+
         <nav className="sticky top-14 z-20 -mx-1 overflow-x-auto rounded-2xl border border-amber-100 bg-white/95 p-2 shadow-sm backdrop-blur md:static md:mx-0" aria-label="이 페이지 빠른 이동">
           <div className="flex min-w-max gap-2">
             {mobileQuickLinks.map((link) => (
@@ -321,21 +355,20 @@ export default async function QnaDetailPage({ params }: { params: Promise<Params
           <section id="checkpoints" className="mt-app-stack-section">
             <h2 className="mt-app-section-title">먼저 볼 기준</h2>
             <p className="mt-app-section-desc">하나의 증상만 보지 말고 아래 항목을 같이 확인해 주세요.</p>
-            <ol className="mt-app-list">
+            <ul className="mt-app-list">
               {firstChecks.slice(0, 4).map((point, index) => (
                 <li key={`${point}-${index}`} className="mt-app-list-item">
-                  <span className="font-extrabold text-amber-700">{index + 1}. </span>{point}
+                  {point}
                 </li>
               ))}
-            </ol>
+            </ul>
           </section>
         </div>
 
         <details className="mt-section-details">
           <summary className="mt-section-summary">
             <span>
-              <span className="block text-base font-extrabold text-slate-900">집에서 할 일과 상담 신호 보기</span>
-              <span className="mt-1 block text-sm leading-6 text-slate-500">필요할 때만 열어 확인할 수 있게 접어두었습니다.</span>
+              <span className="block text-base font-extrabold text-slate-900">{coldHandsFeet ? "집에서 할 일 보기" : "집에서 할 일과 상담 신호 보기"}</span>
             </span>
             <span className="text-xs font-bold text-amber-700">열기</span>
           </summary>
@@ -348,11 +381,13 @@ export default async function QnaDetailPage({ params }: { params: Promise<Params
                 ))}
               </ul>
             </section>
-            <section id="when-help" className="rounded-2xl bg-rose-50 px-4 py-3">
-              <h2 className="mt-app-section-title-danger">상담을 서두를 신호</h2>
-              <p className="mt-app-section-desc text-rose-900">{item.caution}</p>
-              <p className="mt-2 text-[13px] leading-6 text-rose-900">{emergencyMessage}</p>
-            </section>
+            {!coldHandsFeet ? (
+              <section id="when-help" className="rounded-2xl bg-rose-50 px-4 py-3">
+                <h2 className="mt-app-section-title-danger">상담을 서두를 신호</h2>
+                <p className="mt-app-section-desc text-rose-900">{item.caution}</p>
+                <p className="mt-2 text-[13px] leading-6 text-rose-900">{emergencyMessage}</p>
+              </section>
+            ) : null}
             <section className="rounded-2xl bg-white px-4 py-3">
               <h2 className="mt-app-section-title">피하면 좋은 대응</h2>
               <ul className="mt-app-list mt-2">

@@ -1,3 +1,4 @@
+import PrepPlanner from "@/components/checklists/PrepPlanner";
 import type { Metadata } from "next";
 import DaycarePrepChecklistClient from "../daycare-prep/DaycarePrepChecklistClient";
 import ContentUpdateNote from "@/components/common/ContentUpdateNote";
@@ -46,11 +47,11 @@ export default function DaycarePrepCanonicalPage() {
       <DaycarePrepChecklistClient />
       <div className="mt-page">
         <div className="mt-container-narrow space-y-5 md:space-y-6">
+          <PrepPlanner mode="daycare" />
           <AdFitAd {...ADFIT_UNITS.mobileResult} />
           <ContentUpdateNote
             publishedOn="2026-04-09"
             updatedOn="2026-04-09"
-            note="모바일에서 핵심 체크 항목을 먼저 볼 수 있도록 체크리스트 구조를 간단히 정리했습니다."
           />
         </div>
       </div>
