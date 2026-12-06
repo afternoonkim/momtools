@@ -57,6 +57,9 @@ jobs:
       - name: Check Coupang relevance and excluded routes
         run: node --import tsx scripts/check-coupang-product-ad-safety.ts
 
+      - name: Verify the baby-name catalog and search
+        run: node --import tsx scripts/check-baby-name-meanings.ts
+
       - name: Lint all application code
         run: npm run lint
 
@@ -73,6 +76,7 @@ jobs:
           trap 'kill "$server" 2>/dev/null || true' EXIT
           curl --fail --silent --retry 12 --retry-all-errors --retry-delay 2 http://127.0.0.1:3146/ -o /dev/null
           node scripts/check-public-only.mjs
+          node --import tsx scripts/check-baby-name-meanings.ts --http
 
       - name: Summarize results
         if: always()

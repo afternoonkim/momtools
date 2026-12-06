@@ -7,9 +7,9 @@ const featuredNames = meaningPureKoreanNames.slice(0, 16);
 const latestRankingYear = rankingYears[0];
 
 export const metadata: Metadata = {
-  title: "아기 이름과 뜻 | 순우리말 이름, 인기 이름 참고",
+  title: "아기 이름과 뜻 | 한글 이름과 인기 이름",
   description:
-    "아기 이름을 고민하는 부모를 위해 순우리말 이름 뜻, 인기 이름 흐름, 이름을 고를 때 확인할 기준을 모바일에서 보기 쉽게 정리했습니다.",
+    "아기 이름을 고민하는 부모를 위해 순우리말·한글 이름 풀이, 인기 이름 흐름, 이름을 고를 때 확인할 기준을 모바일에서 보기 쉽게 정리했습니다.",
   keywords: [
     "아기 이름",
     "아기 이름 뜻",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://momtools.kr/baby-names" },
   openGraph: {
     title: "아기 이름과 뜻",
-    description: "순우리말 이름 뜻과 인기 이름 흐름을 부모가 가볍게 참고할 수 있게 정리했어요.",
+    description: "이름에 담을 수 있는 뜻과 인기 이름 흐름을 살펴보세요.",
     url: "https://momtools.kr/baby-names",
     siteName: "MomTools",
     type: "website",
@@ -35,7 +35,7 @@ export default function BabyNamesHubPage() {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: "아기 이름과 뜻",
-    description: "아기 이름 뜻, 순우리말 이름, 인기 이름 흐름을 참고할 수 있는 페이지",
+    description: "아기 이름 풀이와 인기 이름 흐름을 비교하는 페이지",
     url: "https://momtools.kr/baby-names",
   };
 
@@ -44,10 +44,10 @@ export default function BabyNamesHubPage() {
       <div className="mt-container-narrow space-y-4 md:space-y-6">
         <section className="mt-card px-4 py-5 md:px-7 md:py-8">
           <span className="mt-badge">아기 이름 참고</span>
-          <h1 className="mt-title-xl mt-3">아기 이름과 뜻을 가볍게 살펴보세요</h1>
+          <h1 className="mt-title-xl mt-3">아기 이름과 뜻</h1>
           <p className="mt-text-main mt-3">
-            이름을 정할 때는 뜻, 발음, 성씨와 붙였을 때의 느낌을 함께 보는 것이 좋아요.
-            MomTools는 작명을 대신하지 않고, 부모가 이름 후보를 좁혀갈 때 참고할 수 있는 자료만 간단히 모았습니다.
+            궁금한 이름을 찾아 어떤 뜻을 담을 수 있는지 살펴보세요.
+            마음에 드는 이름은 성씨와 붙여 불러 보고, 낱말의 뜻과 이름에 담는 바람도 비교해 보세요.
           </p>
 
           <form action="/baby-names/meanings" className="mt-4 flex gap-2">
@@ -78,8 +78,8 @@ export default function BabyNamesHubPage() {
         <section className="mt-card px-4 py-4 md:px-6 md:py-6">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 className="mt-title-md">많이 찾는 순우리말 이름</h2>
-              <p className="mt-text-sub mt-1">뜻이 궁금한 이름을 눌러 바로 확인해보세요.</p>
+              <h2 className="mt-title-md">이름 뜻 미리 보기</h2>
+              <p className="mt-text-sub mt-1">이름을 누르면 이름 풀이와 관련 낱말의 뜻을 확인할 수 있어요.</p>
             </div>
             <Link href="/baby-names/meanings" className="mt-chip-link shrink-0">
               전체 보기
@@ -89,6 +89,7 @@ export default function BabyNamesHubPage() {
             {featuredNames.map((item) => (
               <Link
                 key={item.slug}
+                prefetch={false}
                 href={`/baby-names/meanings/${item.slug}`}
                 className="rounded-2xl border border-amber-100 bg-white px-3 py-3 active:bg-amber-50"
               >
