@@ -1,130 +1,108 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { meaningPureKoreanNames, getKoreanNameBySlug } from "@/data/koreanNames";
+import {
+  getKoreanNameBySlug,
+  meaningPureKoreanNames,
+  nameMeaningCanonical,
+  nameMeaningPath,
+  personalHanjaUrl,
+  relatedNameMeanings,
+} from "@/data/koreanNames";
+
+type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
   return meaningPureKoreanNames.map((item) => ({ slug: item.slug }));
 }
 
-function topicParticle(name: string) {
-  const last = name.charCodeAt(name.length - 1);
-  if (last < 0xac00 || last > 0xd7a3) return "은";
-  return (last - 0xac00) % 28 === 0 ? "는" : "은";
-}
-
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const { slug } = await params;
-  const item = getKoreanNameBySlug(slug);
-  if (!item) return { title: "이름을 찾을 수 없습니다" };
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const item = getKoreanNameBySlug((await params).slug);
+  if (!item) return { title: "이름을 찾을 수 없습니다", robots: { index: false } };
+  const title = `${item.name} 이름 뜻`;
+  const description = `${item.meaning}. ${item.description}`;
+  const url = `${nameMeaningCanonical}/${item.slug}`;
   return {
-    title: `${item.name} 이름 뜻 | 아기 이름 참고`,
-    description: `${item.name} 이름의 뜻은 ${item.meaning}입니다. 이름을 고를 때 부모가 함께 확인하면 좋은 발음, 느낌, 성씨 조합 기준을 정리했습니다.`,
-    keywords: [`${item.name} 이름 뜻`, `${item.name} 뜻`, "아기 이름 뜻", "순우리말 이름", "아이 이름 참고"],
-    robots: { index: true, follow: true },
-    alternates: { canonical: `https://momtools.kr/baby-names/meanings/${item.slug}` },
-    openGraph: {
-      title: `${item.name} 이름 뜻`,
-      description: `${item.name} 이름의 뜻과 부모가 함께 볼 체크포인트를 정리했어요.`,
-      url: `https://momtools.kr/baby-names/meanings/${item.slug}`,
-      siteName: "MomTools",
-      type: "article",
-    },
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, siteName: "MomTools", type: "website" },
   };
 }
 
-export default async function KoreanNameMeaningDetailPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const item = getKoreanNameBySlug(slug);
+export default async function KoreanNameMeaningDetailPage({ params }: Props) {
+  const item = getKoreanNameBySlug((await params).slug);
   if (!item) notFound();
-  const related = meaningPureKoreanNames
-    .filter((name) => name.slug !== item.slug)
-    .filter((name) => name.name[0] === item.name[0])
-    .slice(0, 4);
-  const fallbackRelated = related.length > 0 ? related : meaningPureKoreanNames.filter((name) => name.slug !== item.slug).slice(0, 4);
-  const particle = topicParticle(item.name);
-
+  const related = relatedNameMeanings(item);
+  const breadcrumbs = [
+    { name: "아기 이름과 뜻", item: "https://momtools.kr/baby-names" },
+    { name: "이름 뜻 모아보기", item: nameMeaningCanonical },
+    { name: item.name, item: `${nameMeaningCanonical}/${item.slug}` },
+  ];
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Article",
-    headline: `${item.name} 이름 뜻`,
-    description: `${item.name} 이름의 뜻은 ${item.meaning}입니다.`,
-    url: `https://momtools.kr/baby-names/meanings/${item.slug}`,
-    author: { "@type": "Organization", name: "MomTools" },
+    "@type": "BreadcrumbList",
+    itemListElement: breadcrumbs.map((crumb, index) => ({ "@type": "ListItem", position: index + 1, ...crumb })),
   };
 
   return (
     <div className="mt-page">
-      <div className="mt-container-narrow space-y-4 md:space-y-6">
-        <nav className="px-1 text-[12px] text-slate-500">
-          <Link href="/baby-names" className="hover:text-slate-700">아기 이름과 뜻</Link>
-          <span className="mx-2">/</span>
-          <Link href="/baby-names/meanings" className="hover:text-slate-700">이름 뜻 모음</Link>
-          <span className="mx-2">/</span>
-          <span>{item.name}</span>
+      <article className="mt-container-narrow space-y-4 md:space-y-6">
+        <nav aria-label="현재 위치" className="flex flex-wrap gap-2 px-1 text-sm text-slate-600">
+          <Link href="/baby-names" className="underline underline-offset-2">아기 이름과 뜻</Link>
+          <span aria-hidden="true">/</span>
+          <Link href={nameMeaningPath} className="underline underline-offset-2">이름 뜻 모아보기</Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{item.name}</span>
         </nav>
-
-        <section className="mt-card px-4 py-5 md:px-7 md:py-8">
-          <span className="mt-badge">이름 뜻</span>
+        <header className="mt-card px-4 py-5 md:px-7 md:py-8">
+          <span className="mt-badge">{item.theme} · {item.name.length}글자</span>
           <h1 className="mt-title-xl mt-3">{item.name} 이름 뜻</h1>
-          <p className="mt-text-main mt-3">
-            {item.name}{particle} <strong className="text-slate-900">{item.meaning}</strong>의 이미지를 담은 이름으로 참고할 수 있어요.
-            이름을 정할 때는 뜻뿐 아니라 성씨와 붙였을 때의 발음, 가족이 실제로 불렀을 때의 느낌도 함께 보는 것이 좋습니다.
-          </p>
-        </section>
+          <p className="mt-4 text-sm font-bold text-slate-600">이름에 담을 수 있는 뜻</p>
+          <p className="mt-1 text-lg font-extrabold leading-relaxed text-slate-900">{item.meaning}</p>
+          <p className="mt-text-main mt-3">{item.description}</p>
+        </header>
 
-        <section className="mt-card px-4 py-4 md:px-6 md:py-6">
-          <h2 className="mt-title-md">먼저 볼 기준</h2>
-          <div className="mt-3 grid gap-2 text-[13px] leading-6 text-slate-600">
-            <div className="rounded-2xl border border-amber-100 bg-white px-4 py-3">
-              <strong className="block text-slate-900">뜻</strong>
-              {item.meaning}
-            </div>
-            <div className="rounded-2xl border border-amber-100 bg-white px-4 py-3">
-              <strong className="block text-slate-900">불러보기</strong>
-              성씨와 붙여 천천히 불러보고, 줄여 부를 때도 자연스러운지 확인해보세요.
-            </div>
-            <div className="rounded-2xl border border-amber-100 bg-white px-4 py-3">
-              <strong className="block text-slate-900">오래 쓰기</strong>
-              아기 때뿐 아니라 어린이집, 학교, 성인이 된 뒤에도 자연스럽게 느껴지는지 생각해보세요.
-            </div>
-          </div>
-        </section>
+        {item.wordSource ? (
+          <section className="mt-card px-4 py-5 md:px-7 md:py-6">
+            <h2 className="mt-title-md">낱말 뜻과 출처</h2>
+            <p className="mt-text-main mt-2">{item.wordSource.note}</p>
+            <a href={item.wordSource.url} className="mt-3 inline-block text-sm font-semibold text-slate-800 underline underline-offset-2">
+              {item.wordSource.label}
+            </a>
+          </section>
+        ) : (
+          <p className="mt-text-sub px-1">위 풀이는 이름에 담을 수 있는 뜻이에요. 이 표기의 사전 뜻이나 어원으로 확인된 설명은 아니에요.</p>
+        )}
 
         <details className="mt-section-details">
-          <summary className="mt-section-summary">
-            이름을 정하기 전 더 확인할 점
-            <span className="text-xs text-slate-400">열기</span>
-          </summary>
+          <summary className="mt-section-summary">한자로 지을 때는 뜻이 달라지나요?</summary>
           <div className="mt-detail-body">
-            <ul className="space-y-2">
-              <li>가족이 같은 발음으로 편하게 부를 수 있는지 확인해보세요.</li>
-              <li>비슷한 소리의 단어 때문에 놀림이 될 가능성은 없는지 살펴보세요.</li>
-              <li>한자 이름으로 정할 경우에는 사용하는 한자의 뜻과 획수를 별도로 확인해야 합니다.</li>
-            </ul>
+            <p>같은 소리라도 선택한 한자에 따라 이름 뜻이 달라져요. 한글 표기만 보고 어떤 한자를 썼는지 알 수는 없어요.</p>
+            <a className="mt-2 inline-block font-semibold underline underline-offset-2" href={personalHanjaUrl}>
+              대법원 인명용 한자 조회
+            </a>
           </div>
         </details>
 
-        <section className="mt-card px-4 py-4 md:px-6 md:py-6">
-          <div className="flex items-start justify-between gap-3">
-            <h2 className="mt-title-md">비슷하게 참고할 이름</h2>
-            <Link href="/baby-names/meanings" className="mt-chip-link shrink-0">전체 보기</Link>
-          </div>
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            {fallbackRelated.map((relatedItem) => (
-              <Link
-                key={relatedItem.slug}
-                href={`/baby-names/meanings/${relatedItem.slug}`}
-                className="rounded-2xl border border-amber-100 bg-white px-3 py-3 active:bg-amber-50"
-              >
-                <div className="text-[15px] font-extrabold text-slate-900">{relatedItem.name}</div>
-                <p className="mt-1 line-clamp-2 text-[12px] leading-5 text-slate-500">{relatedItem.meaning}</p>
-              </Link>
-            ))}
-          </div>
-        </section>
-      </div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        {related.length > 0 ? (
+          <section className="mt-card px-4 py-5 md:px-7 md:py-6">
+            <h2 className="mt-title-md">함께 비교할 이름</h2>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-3">
+              {related.map((name) => (
+                <li key={name.slug}>
+                  <Link href={`${nameMeaningPath}/${name.slug}`} className="block h-full rounded-2xl border border-amber-100 px-3 py-3 hover:border-amber-400 active:bg-amber-50">
+                    <span className="font-extrabold text-slate-900">{name.name}</span>
+                    <span className="mt-1 block text-sm leading-5 text-slate-700">{name.meaning}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+        <Link href={nameMeaningPath} className="mt-button-secondary min-h-11 px-4">이름 뜻 전체 보기</Link>
+      </article>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
     </div>
   );
 }

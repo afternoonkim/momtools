@@ -78,7 +78,7 @@ const babyNameEntries: SearchEntry[] = [
     categoryLabel: "아기 이름 참고",
     href: "/baby-names",
     title: "아기 이름과 뜻",
-    description: "순우리말 이름 뜻, 인기 이름 흐름, 이름 고를 때 볼 기준을 부모가 가볍게 참고할 수 있어요.",
+    description: "순우리말·한글 이름 풀이와 인기 이름 흐름을 살펴볼 수 있어요.",
     topic: "아기 이름",
     keywords: ["아기 이름", "아기 이름 뜻", "아이 이름 뜻", "순우리말 이름", "인기 아기 이름", "예쁜 아기 이름"],
   },
@@ -86,8 +86,8 @@ const babyNameEntries: SearchEntry[] = [
     type: "info" as const,
     categoryLabel: "아기 이름 참고",
     href: "/baby-names/meanings",
-    title: "순우리말 이름 뜻 모음",
-    description: "순우리말 아기 이름과 뜻을 검색하고 비교할 수 있어요.",
+    title: "아기 이름 뜻 모아보기",
+    description: "아기 이름 풀이를 검색하고 첫 글자 초성과 글자 수로 비교할 수 있어요.",
     topic: "이름 뜻",
     keywords: ["순우리말 이름", "뜻 좋은 이름", "한글 이름", "아기 이름 뜻", "이름 뜻 모음"],
   },
@@ -100,14 +100,14 @@ const babyNameEntries: SearchEntry[] = [
     topic: "인기 이름",
     keywords: ["인기 아기 이름", "아기 이름 순위", "남자 아기 이름", "여자 아기 이름", "아이 이름 추천", ...babyNameRankings[rankingYears[0]].boy, ...babyNameRankings[rankingYears[0]].girl],
   },
-  ...meaningPureKoreanNames.slice(0, 80).map((name) => ({
+  ...meaningPureKoreanNames.map((name) => ({
     type: "info" as const,
     categoryLabel: "아기 이름 뜻",
     href: `/baby-names/meanings/${name.slug}`,
     title: `${name.name} 이름 뜻`,
-    description: `${name.name} 이름의 뜻은 ${name.meaning}입니다.`,
+    description: `${name.meaning}. ${name.description}`,
     topic: name.name,
-    keywords: [name.name, `${name.name} 뜻`, `${name.name} 이름 뜻`, name.meaning, "아기 이름", "순우리말 이름"],
+    keywords: [name.name, `${name.name} 뜻`, `${name.name} 이름 뜻`, name.meaning, name.theme, "아기 이름"],
   })),
 ];
 
