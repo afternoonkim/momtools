@@ -17,16 +17,20 @@ function getMonthStage(months: number) {
 
 export default function GrowthPercentileCalculatorClient() {
   const [gender, setGender] = useState<"boy" | "girl">("boy");
-  const [months, setMonths] = useState("6");
-  const [height, setHeight] = useState("67");
-  const [weight, setWeight] = useState("8");
+  const [months, setMonths] = useState("");
+  const [height, setHeight] = useState("");
+  const [weight, setWeight] = useState("");
 
   const result = useMemo(() => {
+    if (!months.trim() || !height.trim() || !weight.trim()) {
+      return { status: "idle" as const, message: "월령, 키, 몸무게를 모두 입력하면 여기에 측정값이 표시돼요." };
+    }
+
     const m = Number(months);
     const h = Number(height);
     const w = Number(weight);
 
-    if ([m, h, w].some((n) => Number.isNaN(n) || n < 0) || h <= 0 || w <= 0) {
+    if ([m, h, w].some((n) => !Number.isFinite(n) || n < 0) || h <= 0 || w <= 0) {
       return { status: "error" as const, message: "월령, 키, 몸무게를 올바르게 입력해 주세요." };
     }
 
@@ -51,7 +55,7 @@ export default function GrowthPercentileCalculatorClient() {
           <div className="inline-flex items-center rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-700">
             아이 성장 기록 정리
           </div>
-          <h1 className="mt-title-lg">성장도표를 보기 전에 측정값을 정리하세요</h1>
+          <h2 className="mt-title-lg">성장도표를 보기 전에 측정값을 정리하세요</h2>
           <p className="text-sm leading-7 text-slate-600 md:text-base">
             성별, 월령, 키, 몸무게를 한 번에 정리한 뒤 질병관리청 공식 성장도표와 비교해 보세요.
             이 도구는 정상·비정상을 자체 판정하지 않습니다.

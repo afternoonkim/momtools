@@ -51,6 +51,12 @@ jobs:
           node --import tsx scripts/check-parenting-product-guides.ts
           node --import tsx scripts/check-parenting-product-schedule.ts
 
+      - name: Check infant health and dental date windows
+        run: node --import tsx scripts/check-infant-checkup.ts
+
+      - name: Check Coupang relevance and excluded routes
+        run: node --import tsx scripts/check-coupang-product-ad-safety.ts
+
       - name: Lint all application code
         run: npm run lint
 

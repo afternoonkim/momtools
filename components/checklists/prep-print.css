@@ -1,0 +1,15 @@
+@media print {
+  body:has(.mom-prep-sheet) *:not(:has(.mom-prep-sheet)):not(.mom-prep-sheet):not(.mom-prep-sheet *) {
+    display: none !important;
+  }
+  .mom-prep-sheet, .mom-prep-sheet fieldset {
+    background: white !important;
+    box-shadow: none !important;
+  }
+  .mom-prep-sheet li {
+    break-inside: avoid;
+  }
+  .mom-prep-sheet .mom-prep-controls {
+    display: none !important;
+  }
+}

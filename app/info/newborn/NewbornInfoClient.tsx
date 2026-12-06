@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 const newbornSections = [
   {
@@ -25,10 +26,10 @@ const newbornSections = [
       "신생아는 수면 패턴이 일정하지 않아도 자연스러운 경우가 많아요. 안전한 수면 환경을 먼저 챙기는 것이 좋아요.",
     items: [
       "등을 대고 재우는 기본 원칙 지키기",
-      "이불, 쿠션, 인형 등은 최소화해 수면 공간 단순하게 유지하기",
+      "단단하고 평평한 매트리스에 꼭 맞는 시트만 씌우고 담요·이불·베개·쿠션·인형은 빼기",
       "실내 온도와 옷 두께를 과하지 않게 조절하기",
       "낮밤 리듬은 바로 잡으려 하기보다 천천히 만들어가기",
-      "너무 오래 깨우기 어렵거나 반응이 평소와 다르면 상태 확인하기",
+      "아기가 잘 깨지 않거나 반응이 뚜렷하게 줄면 기다리지 말고 진료 받기",
     ],
   },
   {
@@ -84,7 +85,7 @@ const faqItems = [
   },
 ];
 
-export default function NewbornInfoClient() {
+export default function NewbornInfoClient({ children }: { children: ReactNode }) {
   return (
     <div className="mt-page">
       <div className="mt-container-narrow space-y-8">
@@ -123,6 +124,8 @@ export default function NewbornInfoClient() {
           </div>
         </header>
 
+        {children}
+
         <section className="grid gap-4 md:grid-cols-3">
           <QuickCard
             title="가장 자주 보는 것"
@@ -139,15 +142,10 @@ export default function NewbornInfoClient() {
           <QuickCard
             title="바로 상담 기준"
             value="축 처짐 · 수유 거부 · 이상 변화"
-            description="걱정되는 변화가 반복되면 기록만 하지 말고 의료진과 상의하는 것이 좋아요."
+            description="아기가 잘 깨지 않거나 수유를 거부하면 기록보다 진료를 먼저 받으세요."
             tone="amber"
           />
         </section>
-
-        <div className="mt-card p-4 md:p-5">
-          <div className="text-sm font-bold text-slate-900">이 페이지를 읽는 방법</div>
-          <p className="mt-2 text-sm leading-7 text-slate-600">지금 우리 집 상황과 가장 가까운 항목부터 가볍게 읽어보세요. 모든 내용을 한 번에 보지 않아도, 필요한 시점에 다시 와서 확인하면 충분합니다.</p>
-        </div>
 
         <section className="space-y-6">
           {newbornSections.map((section) => (
@@ -218,13 +216,8 @@ export default function NewbornInfoClient() {
 
           <aside className="space-y-6">
             <div className="rounded-3xl border border-amber-100 bg-amber-50 p-5 md:p-6">
-              <h2 className="text-lg font-bold text-slate-900">안내 문구</h2>
-              <ul className="mt-4 space-y-2 text-sm leading-7 text-slate-700">
-                <li>• 이 페이지는 신생아 시기에 자주 확인하는 항목을 정리한 참고용 정보예요.</li>
-                <li>• 수유량, 황달, 체온, 배변 변화는 평소와의 차이를 함께 보는 것이 좋아요.</li>
-                <li>• 고열, 축 처짐, 수유 거부, 호흡 변화 같은 증상이 있으면 바로 의료진과 상담해 주세요.</li>
-                <li>• 걱정되는 경우 검색보다 병원 또는 의료진 안내가 우선입니다.</li>
-              </ul>
+              <h2 className="text-lg font-bold text-slate-900">기다리지 말고 진료가 필요한 때</h2>
+              <p className="mt-3 text-sm leading-7 text-slate-700">생후 3개월 미만 아기에게 38℃ 이상 열이 나면 바로 진료를 받으세요. 숨쉬기 어렵거나 입술이 파랗게 변하면 119에 연락하세요.</p>
             </div>
 
             <div className="rounded-3xl border border-slate-100 bg-white p-5 md:p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)]">

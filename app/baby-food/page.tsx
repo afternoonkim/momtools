@@ -25,6 +25,7 @@ export default function BabyFoodHubPage() {
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link href="/checklists/weaning" className="mt-button-secondary">준비물 먼저 보기</Link>
+            <Link href="/baby-food/toddler-meals" className="mt-button-secondary">후기 이유식에서 유아식으로</Link>
           </div>
         </section>
 

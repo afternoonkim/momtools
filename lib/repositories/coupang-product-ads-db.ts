@@ -4,7 +4,12 @@ import {
   searchCoupangProductsByKeyword,
   type CoupangPartnersApiProduct,
 } from "@/lib/coupang-partners-api";
-import { normalizeCoupangPathname } from "@/lib/coupang-partners";
+import { normalizeCoupangPathname, shouldShowCoupangProductAds } from "@/lib/coupang-partners";
+import {
+  isCoupangPartnerUrl,
+  isRelevantCoupangProduct,
+  selectRelevantCoupangProducts,
+} from "@/lib/coupang-product-relevance";
 import { prisma } from "@/lib/db";
 import { getPublicParentingProductGuideByPath } from "@/data/parentingProductGuides";
 
@@ -33,20 +38,13 @@ const MAX_PRODUCT_AD_ITEMS = 3;
 const MAX_LINKS_PER_CATEGORY = 1;
 
 const fallbackCategorySlugsByPath: { pattern: RegExp; slugs: string[] }[] = [
-  { pattern: /^\/tools\/vaccine-schedule(?:\/.*)?$/, slugs: ["thermometer", "baby-bottle", "newborn-item"] },
   { pattern: /^\/tools\/weaning-start(?:\/.*)?$/, slugs: ["baby-food-tool", "baby-bottle", "baby-wipes"] },
   { pattern: /^\/tools\/baby-age(?:\/.*)?$/, slugs: ["newborn-item", "baby-bottle", "diaper"] },
-  { pattern: /^\/tools\/growth-percentile(?:\/.*)?$/, slugs: ["development-toy", "baby-bottle", "baby-food-tool"] },
   { pattern: /^\/tools\/due-date(?:\/.*)?$/, slugs: ["newborn-item", "baby-bath", "baby-detergent"] },
-  { pattern: /^\/tools\/birth-support-calculator(?:\/.*)?$/, slugs: ["newborn-item", "diaper", "baby-wipes"] },
   { pattern: /^\/baby-food(?:\/.*)?$/, slugs: ["baby-food-tool", "baby-bottle", "baby-wipes"] },
-  { pattern: /^\/qna\/health(?:\/.*)?$/, slugs: ["thermometer", "humidifier", "nasal-aspirator"] },
-  { pattern: /^\/qna\/growth(?:\/.*)?$/, slugs: ["development-toy", "safety-item", "baby-food-tool"] },
   { pattern: /^\/qna\/behavior(?:\/.*)?$/, slugs: ["sleeping-item", "daycare-item", "development-toy"] },
-  { pattern: /^\/health(?:\/.*)?$/, slugs: ["thermometer", "humidifier", "nasal-aspirator"] },
   { pattern: /^\/monthly-guide(?:\/.*)?$/, slugs: ["development-toy", "baby-food-tool", "sleeping-item"] },
   { pattern: /^\/checklists\/birth(?:\/.*)?$/, slugs: ["newborn-item", "baby-bath", "baby-detergent"] },
-  { pattern: /^\/checklists\/newborn(?:\/.*)?$/, slugs: ["newborn-item", "diaper", "baby-wipes"] },
   { pattern: /^\/checklists\/weaning(?:\/.*)?$/, slugs: ["baby-food-tool", "baby-bottle", "baby-wipes"] },
   { pattern: /^\/checklists\/daycare(?:\/.*)?$/, slugs: ["daycare-item", "baby-wipes", "safety-item"] },
   { pattern: /^\/items\/essential(?:\/.*)?$/, slugs: ["newborn-item", "stroller", "baby-food-tool"] },
@@ -105,7 +103,7 @@ function apiProductToMatchedAd(
     partnerUrl: product.productUrl,
     imageUrl: product.productImage,
     price: product.productPrice,
-    buttonText: "보기",
+    buttonText: "쿠팡에서 보기",
     priority: category.priority - index,
     source: "api",
   };
@@ -168,6 +166,8 @@ async function getFallbackCategoryCandidates(pagePath: string): Promise<Category
 
 async function getPageCategoryCandidates(pagePath: string) {
   const productGuide = getPublicParentingProductGuideByPath(pagePath);
+  if (pagePath.startsWith("/parenting-products/") && !productGuide) return [];
+
   if (productGuide) {
     const slugs = productGuide.productCategorySlugs.slice(0, MAX_PRODUCT_AD_ITEMS);
     const categories = await prisma.coupangProductCategory.findMany({
@@ -175,6 +175,7 @@ async function getPageCategoryCandidates(pagePath: string) {
       select: { slug: true, name: true },
     });
     const categoryBySlug = new Map(categories.map((category) => [category.slug, category]));
+    if (!categoryBySlug.has(slugs[0])) return [];
     const guideCategories = slugs.flatMap<CategoryCandidate>((slug, index) => {
       const category = categoryBySlug.get(slug);
       if (!category) return [];
@@ -185,7 +186,8 @@ async function getPageCategoryCandidates(pagePath: string) {
         searchKeywords: index === 0 ? [...productGuide.coupangKeywords] : undefined,
       }];
     });
-    if (guideCategories.length > 0) return guideCategories;
+    // Do not fall back to a broader database mapping if this exact guide cannot be matched.
+    return guideCategories;
   }
 
   const mappedCategories = await getCategoryCandidatesFromMappings(pagePath);
@@ -202,15 +204,20 @@ async function getApiProductAds(categories: CategoryCandidate[]): Promise<Matche
   const keywords = representativeCategory.searchKeywords?.length
     ? representativeCategory.searchKeywords.slice(0, 3)
     : [getCoupangSearchKeyword(representativeCategory.slug)];
-  let products: CoupangPartnersApiProduct[] = [];
   for (const keyword of keywords) {
-    products = await searchCoupangProductsByKeyword(keyword, MAX_PRODUCT_AD_ITEMS);
-    if (products.length > 0) break;
+    const products = await searchCoupangProductsByKeyword(keyword, MAX_PRODUCT_AD_ITEMS);
+    const matched = selectRelevantCoupangProducts(
+      products,
+      representativeCategory.slug,
+      representativeCategory.searchKeywords,
+      MAX_PRODUCT_AD_ITEMS,
+    );
+    if (matched.length > 0) {
+      return matched.map((product, index) => apiProductToMatchedAd(product, representativeCategory, index));
+    }
   }
 
-  return products
-    .map((product, index) => apiProductToMatchedAd(product, representativeCategory, index))
-    .slice(0, MAX_PRODUCT_AD_ITEMS);
+  return [];
 }
 
 async function getManualProductAds(categories: CategoryCandidate[]): Promise<MatchedCoupangProductAd[]> {
@@ -254,7 +261,10 @@ async function getManualProductAds(categories: CategoryCandidate[]): Promise<Mat
   return categoryRows
     .sort((a, b) => (order.get(a.slug) ?? 99) - (order.get(b.slug) ?? 99))
     .flatMap((category) =>
-      category.links.map((link, linkIndex) => ({
+      category.links.filter((link) => isCoupangPartnerUrl(link.partnerUrl) && (
+        !categories[0]?.searchKeywords?.length ||
+        isRelevantCoupangProduct(link.title, category.slug, categories[0].searchKeywords)
+      )).map((link, linkIndex) => ({
         id: link.id,
         categorySlug: category.slug,
         categoryName: category.name,
@@ -272,6 +282,8 @@ async function getManualProductAds(categories: CategoryCandidate[]): Promise<Mat
 
 export async function getMatchedCoupangProductAds(pathname: string): Promise<MatchedCoupangProductAd[]> {
   const pagePath = normalizeCoupangPathname(pathname);
+  if (!shouldShowCoupangProductAds(pagePath)) return [];
+
   const categories = await getPageCategoryCandidates(pagePath);
   if (categories.length === 0) return [];
 

@@ -255,9 +255,9 @@ export default function VaccineScheduleCalculatorClient() {
           <section className="mt-card p-4 md:p-6">
             <div className="space-y-5">
               <div>
-                <h2 className="text-lg font-bold text-slate-900">입력값</h2>
+                <h2 className="text-lg font-bold text-slate-900">접종 시기를 확인하려면</h2>
                 <p className="mt-2 text-sm leading-6 text-slate-600">
-                  아기 생년월일을 입력하면 월령별 주요 예방접종 예상 시점을 자동으로 계산해요.
+                  생년월일을 입력하면 돌까지 확인할 주요 접종 시기를 볼 수 있어요.
                 </p>
               </div>
 
@@ -288,18 +288,14 @@ export default function VaccineScheduleCalculatorClient() {
             </div>
           </section>
 
-          <div className="mt-card p-4 md:p-5">
-            <div className="text-sm font-bold text-slate-900">입력 전에 확인해 보세요</div>
-            <p className="mt-2 text-sm leading-7 text-slate-600">날짜와 수치를 천천히 확인해 입력하면 결과를 더 안정적으로 참고할 수 있어요. 헷갈리는 값이 있다면 정확한 기준을 먼저 다시 확인한 뒤 입력해 주세요.</p>
-          </div>
         </aside>
 
         <div className="space-y-6">
           <section className="mt-card p-4 md:p-6">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">결과 화면 한눈에 보기</h2>
+              <h2 className="text-lg font-bold text-slate-900">월령별 접종 시기</h2>
               <p className="mt-1 text-sm text-slate-500">
-                핵심 요약 → 월령별 접종 일정 → 안내 문구 순서로 살펴볼 수 있어요.
+                이미 맞은 접종이나 놓친 일정은 접종 기록을 확인한 뒤 병원에 문의하세요.
               </p>
             </div>
 
@@ -349,14 +345,7 @@ export default function VaccineScheduleCalculatorClient() {
                 </div>
 
                 <div className="mt-6 rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 via-white to-sky-50 p-5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex rounded-full bg-white px-3 py-1 text-xs font-semibold text-emerald-700 shadow-sm ring-1 ring-emerald-100">
-                      계산 로직
-                    </span>
-                    <span className="text-sm text-slate-700">
-                      생년월일 + 월령별 개월수 가산 → 주요 예방접종 예상 시점 계산
-                    </span>
-                  </div>
+                  <div className="font-semibold text-slate-900">병원 예약일과 다를 수 있어요</div>
                   <p className="mt-3 text-sm leading-7 text-slate-600">
                     날짜는 생년월일에 월령 개월 수를 더해 계산하며, 실제 접종일은 병원 예약일,
                     백신 수급, 진료 판단에 따라 달라질 수 있어요.
@@ -366,10 +355,6 @@ export default function VaccineScheduleCalculatorClient() {
             )}
           </section>
 
-          <div className="mt-card p-4 md:p-5">
-            <div className="text-sm font-bold text-slate-900">결과는 이렇게 활용해 보세요</div>
-            <p className="mt-2 text-sm leading-7 text-slate-600">결과를 한 번 확인한 뒤 바로 결론을 내리기보다, 아래 설명과 자주 묻는 질문을 함께 읽으면 실제 생활에 어떻게 연결하면 좋을지 더 쉽게 이해할 수 있습니다.</p>
-          </div>
         </div>
       </div>
 
@@ -385,11 +370,6 @@ export default function VaccineScheduleCalculatorClient() {
                   예방접종 일정 계산기는 아기 생년월일을 기준으로 대표적인 월령별
                   접종 시점을 정리해보는 도구입니다. 출생 직후, 1개월, 2개월,
                   4개월, 6개월, 12개월처럼 자주 확인하는 구간을 빠르게 정리할 수 있어요.
-                </p>
-                <p>
-                  부모 입장에서는 “다음 접종이 언제였지?”, “지금 몇 개월이라 어떤 접종을
-                  확인해야 하지?” 같은 질문이 자주 생기는데, 이 페이지에서는 월령과 예상 날짜를
-                  함께 보여주어 일정 관리에 도움을 주도록 구성했습니다.
                 </p>
                 <p>
                   다만 실제 국가예방접종 일정, 병원 예약일, 백신 종류와 접종 간격은 상황에 따라

@@ -29,7 +29,6 @@ export const metadata: Metadata = {
     canonical: "https://momtools.kr/",
     languages: {
       "ko-KR": "https://momtools.kr/",
-      "en-US": "https://momtools.kr/en",
       "x-default": "https://momtools.kr/",
     },
     types: {

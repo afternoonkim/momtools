@@ -8,7 +8,8 @@ const publicRoutes = [
   "/parenting-products",
   "/parenting-products/baby-clothes-dresser-storage-tipover-drawer-lock-anchor-guide",
   "/parenting-products/folding-vs-roll-baby-play-mat-guide",
-  "/baby-food", "/qna", "/family-health-qna", "/contact", "/privacy", "/en/privacy", "/rss.xml", "/sitemap.xml",
+  "/baby-food", "/baby-food/toddler-meals", "/info/train-with-toddler", "/tools/infant-checkup",
+  "/info/newborn", "/checklists/newborn", "/checklists/birth", "/tools/birth-support-calculator/chungbuk-cheongju", "/qna", "/qna/health/cold-hands-feet", "/family-health-qna", "/contact", "/privacy", "/en/privacy", "/rss.xml", "/sitemap.xml",
 ];
 const retiredPages = [
   "/login", "/auth/after-login", "/my", "/child", "/child/new",
@@ -34,6 +35,19 @@ for (const path of publicRoutes) {
   assert.equal(res.status, 200, path);
   const body = await res.text();
   assert(!/href="\/(login|my|child|family|feelings|records|feedback|development-check|vaccine-check|weaning-record)(?:["/?]|$)/.test(body), path);
+  if (path === "/") assert(!/href="\/en(?:["/?#])/.test(body), "English menu must not advertise excluded routes");
+  if (path === "/sitemap.xml") {
+    assert(!/<loc>https:\/\/momtools\.kr\/en(?:[</])/.test(body), "English routes excluded from public sitemap");
+    for (const slug of ["/tools/infant-checkup", "/baby-food/toddler-meals", "/info/train-with-toddler"]) {
+      assert(body.includes(`<loc>https://momtools.kr${slug}</loc>`), slug);
+    }
+  }
+  if (path === "/checklists/newborn") assert(!body.includes("계절에 맞는 얇은 담요"), "Unsafe sleep item must not remain");
+  if (path === "/qna/health/cold-hands-feet") {
+    assert(body.includes("119"), "Urgent response shown on reviewed Q&A");
+    assert(!body.includes("건가요 때문에"), "Malformed repeated intro should not render");
+  }
+  if (path === "/tools/infant-checkup") assert(body.includes("공단 검진·문진표 안내"), "Official checkup next step");
   if (path.startsWith("/parenting-products/")) assert(/쿠팡 파트너스|data-coupang/.test(body), path);
 }
 for (const path of retiredPages) {

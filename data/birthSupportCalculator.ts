@@ -115,9 +115,9 @@ const childAllowance: BirthSupportBenefit = {
   includedInTotal: true,
   isRecurring: true,
   periodLabel: "0~8세 월 지급",
-  target: "2026년 기준 만 9세 미만 아동입니다. 2017년생 이후 출생 아동부터 순차 적용되는 연령 확대 기준을 확인합니다.",
+  target: "일반 지급 연령은 2026년 9세 미만, 2027년 10세 미만입니다. 2017년생은 지급 요건을 충족하면 2026~2029년에 생일과 관계없이 매년 1~12월분을 받는 특례가 있습니다.",
   residenceCondition: "수도권 월 10만 원, 비수도권 월 10.5만 원이 기본 기준이고, 인구감소 우대지역과 특별지역은 월 11만~12만 원으로 더 높을 수 있어요. 계산기는 거주 시·도를 기준으로 자동 적용해 보여드려요.",
-  applicationPeriod: "2026년 4월부터 확대 내용이 적용되며, 1~3월분은 소급 적용 안내를 확인해야 합니다.",
+  applicationPeriod: "출생신고 후 신청할 수 있습니다. 출생일을 포함해 60일 이내 신청하면 출생월부터 받을 수 있습니다. 60일째가 주말이나 공휴일이면 그다음 날까지 인정됩니다. 2026년 확대에 따른 소급 대상은 별도 안내를 확인해 주세요.",
   applicationMethod: "복지로, 정부24 또는 아동의 주민등록상 주소지 읍·면·동 주민센터에서 신청할 수 있습니다.",
   contact: "주소지 읍·면·동 행정복지센터 또는 보건복지상담센터 129",
   note: "기존 신청자는 재신청이 필요하지 않을 수 있으나, 연령 초과로 지급이 종료된 경우에는 안내에 따라 재신청 여부를 확인해야 합니다. 비수도권 및 인구감소지역은 지자체별 추가 수당으로 11만~13만 원까지 달라질 수 있으므로 신청 전 주소지 기준 안내를 함께 확인해 주세요.",
@@ -194,9 +194,9 @@ export const birthSupportRegions: BirthSupportRegion[] = [
     sigungu: "전체",
     regionCode: "jeju",
     title: "제주도 출산지원금 계산기",
-    sourceName: "임신육아종합포털 아이사랑 2026년 제주도 출산지원금 게시물 및 지역별 상세 자료",
-    sourceUrl: "https://www.childcare.go.kr/?menuno=279",
-    updatedAt: "2026-03-17",
+    sourceName: "제주특별자치도 해피아이 육아지원금 안내",
+    sourceUrl: "https://www.jeju.go.kr/lifecycle/policy/list.htm?act=view&category=004&page=4&seq=49",
+    updatedAt: "2026-12-06",
     benefits: [...commonBenefits,
       createLocalBenefit({
       id: "jeju-birth-grant",
@@ -211,8 +211,8 @@ export const birthSupportRegions: BirthSupportRegion[] = [
       periodLabel: "분할 지급",
       target: "제주특별자치도에 주민등록상 주소를 두고 거주하는 부 또는 모가 출생 또는 입양한 아동입니다.",
       residenceCondition: "첫째아는 출생일 기준 6개월 이전부터, 둘째아 이상은 출생일 기준 12개월 이전부터 제주특별자치도에 주민등록상 주소를 두고 거주해야 합니다.",
-      applicationPeriod: "출생 후 1년 이내 신청",
-      applicationMethod: "거주지 관할 읍·면·동 주민센터 방문 신청",
+      applicationPeriod: "신청 마감일은 제주도 공식 안내와 주소지 주민센터에서 확인해 주세요.",
+      applicationMethod: "주소지 읍·면·동 방문 또는 정부24 행복출산 온라인 신청",
       contact: "제주특별자치도 복지가족국 복지정책과 064-710-2875",
       note: "첫째아는 2025년 1월 1일 이후, 둘째아 이상은 2021년 1월 1일 이후 출생·입양 기준입니다.",
     })],
@@ -1753,15 +1753,28 @@ type ExtraBirthSupportRegionSeed = {
   benefits: ExtraBirthSupportBenefitSeed[];
 };
 
+// 청주시에서 신청하는 충북 출산육아수당: 충청북도 가치자람 공식 안내 기준.
+const cheongjuChildcareAllowanceDetails = {
+  displayValue: "출생 순위와 무관하게 아동 1인당 총 1,000만 원(2024년 이후 출생아, 1~6세에 나눠 지급)",
+  target: "2023년 1월 1일 이후 출생하고 부 또는 모와 함께 충북에 주민등록을 둔 아동입니다. 다른 시·도에서 전입한 가정도 신청할 수 있으나 차수별 지급액은 달라질 수 있습니다.",
+  applicationPeriod: "연중 신청할 수 있습니다. 2023년생 첫 회차의 신청 기준과 이미 지난 회차의 지급 여부는 충북 가치자람 또는 주소지 행정복지센터에 확인하세요.",
+  applicationMethod: "충북 가치자람 온라인 또는 아동 주소지 읍·면·동 행정복지센터 방문 신청",
+  note: "2024년 이후 출생아는 1세 100만 원, 2~5세 각 200만 원, 6세 100만 원을 받는 구조입니다. 2023년 출생아는 5회로 나눠 지급하며, 계산기는 지연 신청·전입 시 개인별 실제 수령액을 판정하지 않습니다.",
+};
+
 const extraBirthSupportRegions = (extraBirthSupportRegionSeeds as unknown as ExtraBirthSupportRegionSeed[]).map((seed): BirthSupportRegion => ({
   sido: seed.sido,
   sigungu: seed.sigungu,
   regionCode: seed.regionCode,
   title: `${seed.sourceRegionLabel} 출산지원금 계산기`,
-  sourceName: `임신육아종합포털 아이사랑 2026년 ${seed.sourceRegionLabel} 출산지원금 게시물 및 지역별 상세 자료`,
-  sourceUrl: "https://www.childcare.go.kr/?menuno=279",
-  updatedAt: "2026-03-17",
-  benefits: [...commonBenefits, ...seed.benefits.map((benefit) => createLocalBenefit(benefit))],
+  sourceName: seed.regionCode === "chungbuk-cheongju" ? "충청북도 가치자람 출산육아수당 안내" : `임신육아종합포털 아이사랑 2026년 ${seed.sourceRegionLabel} 출산지원금 게시물 및 지역별 상세 자료`,
+  sourceUrl: seed.regionCode === "chungbuk-cheongju" ? "https://gachi.chungbuk.go.kr/portal/main/contents.do?menuNo=200033" : "https://www.childcare.go.kr/?menuno=279",
+  updatedAt: seed.regionCode === "chungbuk-cheongju" ? "2026-12-06" : "2026-03-17",
+  benefits: [...commonBenefits, ...seed.benefits.map((benefit) =>
+    createLocalBenefit(benefit.id === "chungbuk-cheongju-common-childcare-allowance"
+      ? { ...benefit, ...cheongjuChildcareAllowanceDetails }
+      : benefit),
+  )],
 }));
 
 birthSupportRegions.push(...extraBirthSupportRegions);

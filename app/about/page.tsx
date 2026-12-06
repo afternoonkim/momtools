@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "사이트 소개 | MomTools",
   description:
-    "MomTools는 계산, 기록, 건강·발달 확인, 육아 정보 탐색을 한곳에서 이어서 할 수 있도록 만든 부모용 육아 도구 사이트입니다.",
+    "MomTools는 계산, 준비물 확인, 건강·발달 정보 확인, 육아 정보 탐색을 한곳에서 이어서 할 수 있도록 만든 부모용 육아 도구 사이트입니다.",
 };
 
 const directions = [
@@ -24,7 +24,7 @@ const directions = [
 
 const coreMenus = [
   { href: "/tools", label: "계산하고 확인하기", description: "개월수, 예방접종, 이유식, 성장도표, 출산 예정일처럼 기준이 필요한 내용을 확인해요." },
-  { href: "/checklists", label: "준비하고 기록하기", description: "출산, 신생아, 이유식, 어린이집 준비를 빠뜨리지 않도록 체크해요." },
+  { href: "/checklists", label: "준비물 체크하기", description: "출산, 신생아, 이유식, 어린이집 준비를 빠뜨리지 않도록 체크해요." },
   { href: "/qna", label: "궁금한 상황 찾아보기", description: "아이 건강, 성장·발달, 행동·수면, 가족 건강 질문을 상황별로 확인해요." },
   { href: "/info", label: "육아 정보 이어보기", description: "임신, 신생아, 이유식, 유아기 생활과 지원정책 정보를 필요한 시기에 맞춰 살펴봐요." },
 ] as const;
@@ -44,7 +44,7 @@ export default function AboutPage() {
           <span className="mt-badge">MomTools 소개</span>
           <h1 className="mt-title-xl mt-4">아이를 키우는 모든 순간을 더 쉽게</h1>
           <p className="mt-text-main mt-3">
-            필요한 육아 정보를 찾고, 계산하고, 기록하고, 다음에 확인할 내용까지 한곳에서 이어볼 수 있도록 만들었습니다.
+            필요한 육아 정보를 찾고, 아이의 월령을 계산하고, 필요한 준비물까지 한곳에서 이어볼 수 있도록 만들었습니다.
           </p>
         </section>
 

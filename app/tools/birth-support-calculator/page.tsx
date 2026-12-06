@@ -80,14 +80,14 @@ const faq = [
 export default function Page() {
   const summaryRows = [
     {
-      label: "첫째아 기준 예시",
+      label: "제주 첫째아 장기 비교 예시",
       value: firstResult.formattedTotal,
-      hint: "첫만남이용권, 부모급여, 아동수당, 제주도 출산지원금을 우선 합산한 참고 금액입니다.",
+      hint: "아동수당은 2026년 연령 상한을 9년(108개월)에 적용한 예시이며, 제주 해피아이 지원금 500만 원은 5년 분할 기준입니다.",
     },
     {
-      label: "둘째아 이상 기준 예시",
+      label: "제주 둘째아 이상 장기 비교 예시",
       value: secondResult.formattedTotal,
-      hint: "첫만남이용권과 지자체 지원금이 출생 순위에 따라 달라질 수 있습니다.",
+      hint: "아동수당은 같은 108개월 비교 기준이고, 제주 해피아이 지원금 1,000만 원은 9년 분할 기준입니다.",
     },
     {
       label: "지급 방식",
@@ -143,7 +143,8 @@ export default function Page() {
           <summary className="mt-section-summary"><span>예상 금액 기준과 신청 전 확인할 조건</span><span className="text-xs font-bold text-amber-700">열기</span></summary>
           <div className="mt-detail-body space-y-4">
             <section className="rounded-2xl bg-white px-4 py-3">
-              <h2 className="mt-title-md">예상 금액을 볼 때 참고할 기준</h2>
+              <h2 className="mt-title-md">제주 예시: 여러 해의 지원 기준액을 더한 값</h2>
+              <p className="mt-text-sub mt-2">지금 한 번에 받는 현금도, 실제 받을 최대액도 아니에요. 제주도가 안내한 거주 요건을 만족한다고 가정한 비교입니다.</p>
               <div className="mt-result-list mt-4">
                 {summaryRows.map((row) => (
                   <div key={row.label} className="mt-result-list-item">

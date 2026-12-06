@@ -63,10 +63,6 @@ export default function BirthSupportCalculatorClient({
   const result = useMemo(() => (regionCode ? calculateBirthSupport(regionCode, birthOrder) : null), [regionCode, birthOrder]);
   const selectedRegionLabel = result ? getRegionLabel(result.region) : "";
 
-  useEffect(() => {
-    if (selectedRegionLabel) setRegionSearch(selectedRegionLabel);
-  }, [selectedRegionLabel]);
-
   const filteredRegions = useMemo(() => {
     const query = normalizeRegionKeyword(regionSearch.trim());
 
@@ -87,7 +83,7 @@ export default function BirthSupportCalculatorClient({
     return (
       <section className="mt-card overflow-hidden p-0" suppressHydrationWarning>
         <div className="border-b border-amber-100 bg-gradient-to-br from-amber-50 via-white to-sky-50 p-6 md:p-8">
-          <span className="mt-badge">지역별 출산지원금 데이터 적용</span>
+          <span className="mt-badge">사는 지역의 출산지원금 비교</span>
           <h2 className="mt-title-lg mt-4">출산지원금 계산기를 불러오고 있어요</h2>
           <p className="mt-text-sub mt-3 max-w-3xl">
             거주 지역과 출생 순위를 선택하면 전국 공통 지원금과 지자체 출산지원금이 합쳐져서 한 번에 보여요.
@@ -106,7 +102,7 @@ export default function BirthSupportCalculatorClient({
       <div className="border-b border-amber-100 bg-gradient-to-br from-amber-50 via-white to-sky-50 p-6 md:p-8">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <span className="mt-badge">지역별 출산지원금 데이터 적용</span>
+            <span className="mt-badge">사는 지역의 출산지원금 비교</span>
             <h2 className="mt-title-lg mt-4">사는 지역과 출생 순위만 선택하세요</h2>
             <p className="mt-text-sub mt-3 max-w-3xl">
               전국 공통 지원금과 지자체 출산지원금을 참고용으로 합산해 보여드려요.
@@ -230,7 +226,7 @@ export default function BirthSupportCalculatorClient({
           <div className="rounded-3xl border border-slate-100 bg-slate-50 p-5 text-sm leading-7 text-slate-600">
             <div className="font-semibold text-slate-800">계산 기준</div>
             <p className="mt-2">
-              표시된 합계는 첫만남이용권, 부모급여, 아동수당(108개월 비교 시나리오), 선택 지역의 지자체 지원액을 여러 해에 걸쳐 더한 값이며 실제 수령액은 아닙니다. 부모급여는 0세 월 100만 원·1세 월 50만 원 기준이며, 아동수당은 거주 시·도에 따라 수도권 월 10만 원 또는 비수도권 월 10.5만 원 기준으로 적용됩니다. 가정양육수당은 별도로 안내해요. 아동수당은 2030년까지 13세 미만으로 연령 상한이 단계적으로 확대되므로 108개월 비교액이 평생 최대액을 뜻하지 않습니다. 부여군 특별지역 현금 기준은 공식 확인된 범위에서 반영했으며, 다른 인구감소지역 우대·특별지역 가산액과 지역화폐 추가 지급은 확정 고시와 지자체 시행 여부를 확인하기 전까지 기본 비교액으로 표시됩니다.
+              표시된 합계는 첫만남이용권, 부모급여, 아동수당(108개월 비교 시나리오), 선택 지역의 지자체 지원액을 여러 해에 걸쳐 더한 값이며 실제 수령액은 아닙니다. 부모급여는 0세 월 100만 원·1세 월 50만 원 기준이며, 아동수당은 거주 시·도에 따라 수도권 월 10만 원 또는 비수도권 월 10.5만 원 기준으로 적용됩니다. 가정양육수당은 별도로 안내해요. 일반 아동수당 연령은 2027년 10세 미만, 2030년 13세 미만으로 단계적으로 확대됩니다. 2017년생 특례 등 출생연도별 조건을 반영한 실제 수령액이나 최대액이 아닙니다. 부여군 특별지역 현금 기준은 공식 확인된 범위에서 반영했으며, 다른 인구감소지역 우대·특별지역 가산액과 지역화폐 추가 지급은 확정 고시와 지자체 시행 여부를 확인하기 전까지 기본 비교액으로 표시됩니다.
             </p>
           </div>
         </div>
@@ -279,6 +275,9 @@ export default function BirthSupportCalculatorClient({
                     <div className="text-xs font-semibold text-amber-600">{item.category} · {item.paymentType}</div>
                     <h3 className="mt-1 text-lg font-bold text-slate-900">{item.name}</h3>
                     <p className="mt-2 text-sm leading-7 text-slate-600">{item.displayValue}</p>
+                    {item.isLocalSupport ? (
+                      <a href={result.region.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm font-semibold text-amber-800 underline">지역 공식 안내 보기</a>
+                    ) : null}
                     {item.isConditional ? (
                       <p className="mt-2 inline-flex rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">조건 충족 시 지급 가능: 거주기간·출생순위·신청기한 등 아래 조건 확인</p>
                     ) : null}
@@ -291,8 +290,8 @@ export default function BirthSupportCalculatorClient({
                 <div className="mt-4 grid gap-3 text-sm leading-7 text-slate-600 md:grid-cols-2">
                   <div className="rounded-2xl bg-slate-50 p-4"><b className="text-slate-800">지원대상</b><br />{item.target}</div>
                   <div className="rounded-2xl bg-slate-50 p-4"><b className="text-slate-800">거주조건</b><br />{item.residenceCondition}</div>
-                  <div className="rounded-2xl bg-slate-50 p-4"><b className="text-slate-800">신청기간</b><br />{item.applicationPeriod}</div>
-                  <div className="rounded-2xl bg-slate-50 p-4"><b className="text-slate-800">신청방법</b><br />{item.applicationMethod}</div>
+                  <div className="rounded-2xl bg-slate-50 p-4"><b className="text-slate-800">언제 신청하나요?</b><br />{item.applicationPeriod}</div>
+                  <div className="rounded-2xl bg-slate-50 p-4"><b className="text-slate-800">어디서 신청하나요?</b><br />{item.applicationMethod}</div>
                 </div>
               </article>
             ))}
